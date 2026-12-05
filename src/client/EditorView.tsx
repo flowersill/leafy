@@ -114,6 +114,7 @@ function MarkControls({ editor }: { editor: Editor }) {
 
 export function EditorView({
   docId,
+  editable,
   comments,
   pendingAnchor,
   onReady,
@@ -126,6 +127,7 @@ export function EditorView({
   onPath,
 }: {
   docId: string
+  editable: boolean
   comments: Comment[]
   pendingAnchor: string | null
   onReady: (h: EditorHandle) => void
@@ -247,7 +249,7 @@ export function EditorView({
             if (bubblePhase === 'in') setBubblePhase('idle')
           }}
         >
-          <MarkControls editor={editor} />
+          {editable && <MarkControls editor={editor} />}
           <button
             type="button"
             className="comment-bubble"
@@ -285,10 +287,10 @@ export function EditorView({
               }
             }}
           />
-          {editor && <TableHoverOverlay editor={editor} />}
+          {editor && editable && <TableHoverOverlay editor={editor} />}
           {editor && <LinkPreview editor={editor} />}
         </div>
-        {editor && <EditorToolbar editor={editor} />}
+        {editor && editable && <EditorToolbar editor={editor} />}
       </div>
     </>
   )

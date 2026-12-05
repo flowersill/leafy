@@ -345,6 +345,7 @@ export function App({ docId }: { docId: string }) {
         )}
         <EditorView
           docId={docId}
+          editable={editable}
           comments={comments}
           pendingAnchor={pendingAnchor}
           onReady={setHandle}

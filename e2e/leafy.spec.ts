@@ -71,6 +71,30 @@ test('main toolbar adds a link to selected text', async ({ page, request }) => {
   await expect(editor).toContainText('Link this text')
 })
 
+test('view-only mode keeps selected text and toolbar controls from unlocking the editor', async ({ page, request }) => {
+  const { p, id } = await openDoc(request, 'Lock this passage\n')
+  await page.goto(`/doc/${id}`)
+  const editor = page.locator('.editor-host .ProseMirror')
+  await expect(editor).toContainText('Lock this passage')
+  await page.getByRole('button', { name: 'View only' }).click()
+  await expect(editor).toHaveAttribute('contenteditable', 'false')
+  await expect(page.locator('.editor-tools')).toHaveCount(0)
+
+  const text = editor.locator('p')
+  const box = (await text.boundingBox())!
+  await page.mouse.move(box.x + 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 100, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await expect(page.getByRole('button', { name: 'Add comment', exact: true })).toBeVisible()
+  await expect(page.locator('.selection-bubble .editor-toolbar')).toHaveCount(0)
+  await expect(editor).toHaveAttribute('contenteditable', 'false')
+  expect(readFileSync(p, 'utf8')).toBe('Lock this passage\n')
+  await page.getByRole('button', { name: 'Edit', exact: true }).click()
+  await expect(editor).toHaveAttribute('contenteditable', 'true')
+  await expect(page.locator('.editor-tools')).toBeVisible()
+})
+
 test('external agent write appears with highlight', async ({ page, request }) => {
   const { p, id } = await openDoc(request, '# Doc\n\nhuman paragraph\n')
   await page.goto(`/doc/${id}`)
