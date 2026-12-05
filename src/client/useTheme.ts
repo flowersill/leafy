@@ -1,15 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { applyTheme } from './applyTheme'
-import { DEFAULT_THEME, parseTheme, type Theme, type ThemeScheme } from '../shared/theme'
+import { parseTheme, type Theme, type ThemeScheme } from '../shared/theme'
 
 const loadRemote = async (): Promise<Theme> => parseTheme(JSON.stringify(await (await fetch('/api/theme')).json()))
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(DEFAULT_THEME)
-
   const apply = useCallback((t: Theme) => {
     applyTheme(t)
-    setTheme(t)
   }, [])
 
   const refresh = useCallback(async () => {
@@ -43,5 +40,5 @@ export function useTheme() {
     }
   }, [refresh])
 
-  return { theme, apply, putScheme, refresh }
+  return { apply, putScheme }
 }

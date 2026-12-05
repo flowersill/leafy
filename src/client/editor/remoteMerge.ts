@@ -12,7 +12,6 @@ const dmp = new DiffMatchPatch()
 export function applyRemotePatch(
   editor: Editor,
   patchText: string,
-  fullText: string,
 ): { failures: number; changed: boolean } {
   const localMd = getMarkdown(editor)
   const patches = dmp.patch_fromText(patchText)

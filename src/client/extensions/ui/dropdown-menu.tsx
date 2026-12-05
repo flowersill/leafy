@@ -7,7 +7,6 @@ export type DropdownMenuSide = "bottom" | "right";
 
 export interface DropdownMenuProps {
   children: React.ReactNode;
-  className?: string;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
   side?: DropdownMenuSide;

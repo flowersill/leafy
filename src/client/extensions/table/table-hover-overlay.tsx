@@ -24,14 +24,10 @@ import { DropdownMenuSeparator } from "../ui/dropdown-separator";
 
 interface TableColumnLayout {
   center: number;
-  left: number;
-  width: number;
 }
 
 interface TableRowLayout {
   center: number;
-  height: number;
-  top: number;
 }
 
 interface TableRect {
@@ -323,16 +319,12 @@ export const TableHoverOverlay = ({
       const r = cell.getBoundingClientRect();
       return {
         center: r.left + r.width / 2 - aRect.left,
-        left: r.left - aRect.left,
-        width: r.width,
       };
     });
     const nextRows = rowElements.map((rowEl) => {
       const r = rowEl.getBoundingClientRect();
       return {
         center: r.top + r.height / 2 - aRect.top,
-        height: r.height,
-        top: r.top - aRect.top,
       };
     });
 

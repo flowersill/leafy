@@ -1,6 +1,5 @@
 import type { Editor } from "@tiptap/core";
-import type { ReactNode } from "react";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 
 import type { ExtensionLabels } from "./labels";
 import { DEFAULT_EXTENSION_LABELS } from "./labels";
@@ -14,30 +13,6 @@ const ToolbarContext = createContext<ToolbarContextValue>({
   editor: null,
   labels: DEFAULT_EXTENSION_LABELS,
 });
-
-export interface ToolbarProviderProps {
-  children: ReactNode;
-  editor?: Editor | null;
-  labels?: Partial<ExtensionLabels>;
-}
-
-export const ToolbarProvider = ({
-  children,
-  editor = null,
-  labels,
-}: ToolbarProviderProps) => {
-  const value = useMemo(
-    () => ({
-      editor,
-      labels: { ...DEFAULT_EXTENSION_LABELS, ...labels },
-    }),
-    [editor, labels]
-  );
-
-  return (
-    <ToolbarContext.Provider value={value}>{children}</ToolbarContext.Provider>
-  );
-};
 
 export const useToolbar = (): ToolbarContextValue => useContext(ToolbarContext);
 

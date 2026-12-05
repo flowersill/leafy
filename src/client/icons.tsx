@@ -18,12 +18,6 @@ function Svg({ children }: { children: ReactNode }) {
   )
 }
 
-export const IconMenu = () => (
-  <Svg>
-    <path d="M4 7h16M4 12h16M4 17h16" {...stroke} />
-  </Svg>
-)
-
 export const IconArchive = () => (
   <Svg>
     <path d="M3 7h18v3H3zM5 10v9h14v-9M9 14h6" {...stroke} />
@@ -103,19 +97,6 @@ export function IconVisibility({ open }: { open: boolean }) {
 export const IconComment = () => (
   <Svg>
     <path d="M5 6h14a2 2 0 012 2v7a2 2 0 01-2 2H9l-4 3v-3H5a2 2 0 01-2-2V8a2 2 0 012-2z" {...stroke} />
-  </Svg>
-)
-
-export const IconRestore = () => (
-  <Svg>
-    <path d="M8 11l-4 4 4 4M4 15h11a5 5 0 000-10H8" {...stroke} />
-  </Svg>
-)
-
-export const IconLock = () => (
-  <Svg>
-    <rect x="6" y="11" width="12" height="10" rx="1.5" {...stroke} />
-    <path d="M8 11V8a4 4 0 018 0v3" {...stroke} />
   </Svg>
 )
 

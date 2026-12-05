@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode, ReactPortal } from "react";
 import { createPortal } from "react-dom";
 
@@ -9,7 +9,6 @@ export type FloatingAlign = "start" | "center" | "end";
 
 export interface UseFloatingOptions {
   align?: FloatingAlign;
-  animate?: boolean;
   onOpenChange?: (open: boolean) => void;
   open: boolean;
   side?: FloatingSide;
@@ -21,7 +20,6 @@ const clamp = (value: number, max: number): number =>
 
 export const useFloating = ({
   align = "center",
-  animate = false,
   onOpenChange,
   open,
   side = "bottom",
@@ -29,28 +27,6 @@ export const useFloating = ({
 }: UseFloatingOptions) => {
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-  const [present, setPresent] = useState(open);
-  const [phase, setPhase] = useState<"in" | "out" | "idle">(open ? "in" : "idle");
-  const presentRef = useRef(open);
-  presentRef.current = present;
-
-  useEffect(() => {
-    if (!animate) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (open) {
-      setPresent(true);
-      setPhase(reduce ? "idle" : "in");
-      return;
-    }
-    if (!presentRef.current) return;
-    if (reduce) {
-      setPresent(false);
-      setPhase("idle");
-      return;
-    }
-    setPhase("out");
-  }, [animate, open]);
-
   const close = useCallback(() => {
     onOpenChange?.(false);
   }, [onOpenChange]);
@@ -158,23 +134,14 @@ export const useFloating = ({
     };
   }, [close, open]);
 
-  const shown = animate ? present : open;
   const content = (children: ReactNode): null | ReactPortal =>
-    shown
+    open
       ? createPortal(
           <div
             ref={contentRef}
             data-ext-floating
             data-side={side}
-            data-phase={animate ? phase : undefined}
             style={{ position: "fixed", zIndex: 60 } as CSSProperties}
-            onAnimationEnd={(e) => {
-              if (!animate || phase !== "out") return;
-              const target = e.target as HTMLElement;
-              if (!target.classList.contains("ext-dropdown-content")) return;
-              setPresent(false);
-              setPhase("idle");
-            }}
           >
             {children}
           </div>,

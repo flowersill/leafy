@@ -1,8 +1,8 @@
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
-export const highlightKey = new PluginKey<DecorationSet>('agentHighlight')
-export const HIGHLIGHT_FADE_MS = 3000
+const highlightKey = new PluginKey<DecorationSet>('agentHighlight')
+const HIGHLIGHT_FADE_MS = 3000
 
 export function highlightPlugin(): Plugin<DecorationSet> {
   return new Plugin<DecorationSet>({
@@ -19,7 +19,7 @@ export function highlightPlugin(): Plugin<DecorationSet> {
       },
     },
     props: { decorations: state => highlightKey.getState(state) },
-    view: view => ({
+    view: () => ({
       update(v, prevState) {
         const had = highlightKey.getState(prevState)
         const has = highlightKey.getState(v.state)

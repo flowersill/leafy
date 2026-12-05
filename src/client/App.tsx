@@ -47,7 +47,7 @@ const OUTLINE_KEY = 'leafy.outline'
 const ONBOARD_KEY = 'leafy.onboarding'
 const COMMENTS_KEY = 'leafy.comments'
 const EDIT_KEY = 'leafy.edit'
-export const openAndGo = async (path: string, newTab = false) => {
+const openAndGo = async (path: string, newTab = false) => {
   // Open synchronously so browsers don't block the tab while the API request runs.
   const tab = newTab ? window.open('about:blank', '_blank') : null
   if (newTab && !tab) {

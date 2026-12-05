@@ -5,14 +5,14 @@ export type Settings = {
   monoText: boolean
 }
 
-export const DEFAULT_SETTINGS: Settings = {
+const DEFAULT_SETTINGS: Settings = {
   smallFont: false,
   lowercaseMenus: true,
   monoMenus: false,
   monoText: false,
 }
 
-export const SETTINGS_KEY = 'leafy.settings'
+const SETTINGS_KEY = 'leafy.settings'
 
 const boolean = (value: unknown) => value === true
 

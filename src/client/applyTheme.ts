@@ -34,7 +34,7 @@ const cssColor = (c: ThemeColors) => {
   el.style.setProperty('--info', c.info)
 }
 
-export function resolvedScheme(theme: Theme): 'light' | 'dark' {
+function resolvedScheme(theme: Theme): 'light' | 'dark' {
   if (theme.scheme === 'light' || theme.scheme === 'dark') return theme.scheme
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
