@@ -4,13 +4,15 @@ import { Chrome } from './Chrome'
 import { useFileReorder } from './useFileReorder'
 import { useTheme } from './useTheme'
 import { MorphIcon } from 'morphicons/react'
-import { IconArchive, IconPlus, IconTrash, chevronRight, chevronDown } from './icons'
+import { IconArchive, IconTrash, chevronRight, chevronDown } from './icons'
 import type { DocumentInfo } from '../server/documents'
 import type { FolderDocument } from '../server/documentFiles'
 import { countTags } from '../shared/tags'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
 import { ConfirmAction } from './ConfirmAction'
 import { createDocumentByName, openAndGo, postDocumentOp } from './documentActions'
+import { postJson } from './api'
+import { createDocumentCommand } from './createDocumentCommand'
 
 const ONBOARD_KEY = 'leafy.onboarding'
 
@@ -120,13 +122,7 @@ export function Landing() {
     setError('')
     try {
       const n = documentName.replace(/\.md$/i, '')
-      const r = await fetch(`/api/documents/${encodeURIComponent(n)}/tags`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ tag: t }),
-      })
-      const body = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(body.error || r.statusText)
+      await postJson(`/api/documents/${encodeURIComponent(n)}/tags`, { tag: t })
       setAddingFor(null)
       setTagDraft('')
       await reload()
@@ -154,13 +150,7 @@ export function Landing() {
     setError('')
     try {
       const n = documentName.replace(/\.md$/i, '')
-      const r = await fetch(`/api/documents/${encodeURIComponent(n)}/move`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ folder, from: fromFolder }),
-      })
-      const body = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(body.error || r.statusText)
+      await postJson(`/api/documents/${encodeURIComponent(n)}/move`, { folder, from: fromFolder })
       await reload()
     } catch (e: any) {
       setError(e.message)
@@ -196,18 +186,7 @@ export function Landing() {
     await reload()
   }
 
-  const items: CommandItem[] = [
-    {
-      id: 'new',
-      group: 'nav',
-      label: 'Create new doc',
-      icon: <IconPlus />,
-      prompt: 'create-new-doc.md',
-      run: n => {
-        if (n) createDocumentByName(n).catch(e => setError(e.message))
-      },
-    },
-  ]
+  const items: CommandItem[] = [createDocumentCommand(setError)]
 
   if (documents === null) return null
   const tagCounts = countTags(documents)
@@ -291,7 +270,7 @@ export function Landing() {
                 setTagDraft('')
               }}
             >
-              +
+              #
             </button>
           )}
         </div>
@@ -344,6 +323,7 @@ export function Landing() {
           </p>
         )}
         <form className="new-document" onSubmit={create}>
+          <button type="submit" className="tag-add" aria-label="Create">+</button>
           <DocumentNameField
             fill
             value={name}
@@ -353,7 +333,6 @@ export function Landing() {
             }}
             ariaLabel="New document name"
           />
-          <button type="submit" className="tag-add" aria-label="Create">+</button>
         </form>
         {banner && <p className="inline-error">{banner}</p>}
         {tagCounts.length > 0 && (

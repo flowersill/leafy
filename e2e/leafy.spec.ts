@@ -98,6 +98,32 @@ test('view-only mode keeps selected text and toolbar controls from unlocking the
   await expect(page.locator('.editor-tools')).toBeVisible()
 })
 
+test('clearing a selection in view-only mode dismisses the comment bubble', async ({ page, request }) => {
+  const { id } = await openDoc(request, 'Select this passage\n\nAnother paragraph\n')
+  await page.goto(`/doc/${id}`)
+  const editor = page.locator('.editor-host .ProseMirror')
+  await expect(editor).toContainText('Select this passage')
+  await page.getByRole('button', { name: 'View only' }).click()
+  const text = editor.getByText('Select this passage')
+  const box = (await text.boundingBox())!
+  await page.mouse.move(box.x + 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 100, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  const comment = page.getByRole('button', { name: 'Add comment', exact: true })
+  await expect(comment).toBeVisible()
+  await page.locator('.file-nav').click()
+  await expect(comment).toHaveCount(0)
+  await expect(editor).toHaveAttribute('contenteditable', 'false')
+  await page.mouse.move(box.x + 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 100, box.y + box.height / 2, { steps: 10 })
+  await page.mouse.up()
+  await comment.click()
+  await expect(page.locator('.comment-form textarea')).toBeVisible()
+  await expect(editor).toHaveAttribute('contenteditable', 'false')
+})
+
 test('editor tools remain pinned and the chevron stays in place', async ({ page, request }) => {
   const { id } = await openDoc(request, Array.from({ length: 80 }, (_, i) => `Paragraph ${i}`).join('\n\n'))
   await page.goto(`/doc/${id}`)
@@ -267,6 +293,30 @@ test('command menu new document opens the editor', async ({ page }) => {
   await page.locator('.command-menu input').press('Enter')
   await expect(page).toHaveURL(/\/doc\//)
   await expect(page.locator('.editor-host')).toContainText(name)
+})
+
+test('lowercase setting covers controls without changing names or typed text', async ({ page, request }) => {
+  const folder = `MixedCase-${Date.now()}`
+  expect((await request.post('/api/folders', { data: { name: folder } })).ok()).toBe(true)
+  await page.addInitScript(() => localStorage.setItem('leafy.settings', JSON.stringify({ lowercaseMenus: true })))
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('button', { name: 'Create new doc', exact: true }).click()
+  const prompt = page.locator('.command-menu-prompt')
+  const createButton = prompt.locator(':scope > button[type="submit"]')
+  await expect(createButton).toHaveCSS('justify-content', 'center')
+  const documentInput = prompt.locator('input')
+  await documentInput.fill('MixedCase')
+  await expect(documentInput).toHaveCSS('text-transform', 'none')
+  await page.getByRole('button', { name: 'Manage folders', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Manage folders' })
+  const add = dialog.getByRole('button', { name: 'Add', exact: true })
+  await expect(add).toHaveCSS('text-transform', 'lowercase')
+  await expect(add.locator('svg')).toHaveCount(0)
+  await expect(dialog.getByText(folder, { exact: true })).toHaveCSS('text-transform', 'none')
+  await expect(dialog.getByLabel('New folder')).toHaveCSS('text-transform', 'none')
+  await page.evaluate(() => document.documentElement.removeAttribute('data-lowercase-menus'))
+  await expect(add).toHaveCSS('text-transform', 'none')
 })
 
 test('home link morphs on hover and goes home from a doc', async ({ page, request }) => {
@@ -463,7 +513,7 @@ test('settings dialog traps keyboard focus and returns it to the menu', async ({
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   const close = dialog.getByRole('button', { name: 'Close' })
-  const last = dialog.getByRole('switch', { name: 'Monospace text' })
+  const last = dialog.getByRole('switch', { name: 'Start editor tools collapsed' })
   await expect(close).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(last).toBeFocused()
@@ -472,6 +522,37 @@ test('settings dialog traps keyboard focus and returns it to the menu', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(menu).toBeFocused()
+})
+
+test('visibility and initial toolbar preferences persist', async ({ page, request }) => {
+  const { id } = await openDoc(request, 'Settings test\n')
+  await page.goto(`/doc/${id}`)
+  await expect(page.locator('.status-synced')).toBeVisible()
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.getByRole('switch', { name: 'Hide synced status' }).check()
+  await settings.getByRole('switch', { name: 'Hide theme toggle' }).check()
+  await settings.getByRole('switch', { name: 'Start editor tools collapsed' }).check()
+  await expect(page.locator('.status-synced')).toBeHidden()
+  await expect(page.locator('.theme-toggle')).toBeHidden()
+  await settings.getByRole('button', { name: 'Close' }).click()
+  await page.reload()
+  await expect(page.locator('.status-synced')).toBeHidden()
+  await expect(page.locator('.theme-toggle')).toBeHidden()
+  const toolbar = page.locator('.editor-tools')
+  await expect(toolbar.getByRole('button', { name: 'Expand toolbar' })).toBeVisible()
+  await expect(toolbar.locator('.editor-toolbar')).toHaveCount(0)
+  await toolbar.getByRole('button', { name: 'Expand toolbar' }).click()
+  await expect(toolbar.getByRole('button', { name: 'Bold', exact: true })).toBeVisible()
+  await expect(page.locator('.status-synced')).toHaveCount(1)
+  await page.locator('.status-pill').evaluate(element => {
+    element.classList.remove('status-synced')
+    element.classList.add('status-offline')
+  })
+  await expect(page.locator('.status-pill')).toBeVisible()
+  await page.goto('/')
+  await expect(page.locator('.theme-toggle')).toBeHidden()
 })
 
 test('appearance dark sets data-theme', async ({ page, request }) => {
@@ -557,6 +638,9 @@ test.describe('iPhone home page', () => {
     await expect(page.getByRole('button', { name: 'add folder', exact: true })).toHaveCount(0)
     await expect(list.locator(':scope > .dir-row')).toHaveCount(0)
     const row = page.locator('.recent-list li').filter({ has: title })
+    const createButton = (await page.locator('.new-document .tag-add').boundingBox())!
+    const reorderHandle = (await row.locator('.reorder-handle').boundingBox())!
+    expect(Math.abs((createButton.x + createButton.width / 2) - (reorderHandle.x + reorderHandle.width / 2))).toBeLessThan(1)
     for (const control of [
       page.locator('.onboarding-dismiss'),
       page.locator('.new-document .document-name-ext'),
@@ -641,7 +725,8 @@ test('manages folders from the menu and moves documents home on confirmation', a
   const dialog = page.getByRole('dialog', { name: 'Manage folders' })
   await expect(dialog.getByLabel('New folder')).toBeFocused()
   const add = dialog.getByRole('button', { name: 'Add', exact: true })
-  await expect(add.locator('svg.icon')).toBeVisible()
+  await expect(add.locator('svg.icon')).toHaveCount(0)
+  await expect(add).toHaveCSS('justify-content', 'center')
   await dialog.getByLabel('New folder').fill(name)
   await add.click()
   const renameButton = dialog.getByRole('button', { name: `Rename ${name}`, exact: true })
@@ -796,6 +881,7 @@ test('custom theme roles reach status, outline, history and selection', async ({
   }))
   await page.goto(`/doc/${id}`)
   await expect(page.locator('.status-synced')).toHaveCSS('color', 'rgb(18, 52, 86)')
+  await expect(page.locator('.home-link .icon')).toHaveCSS('color', 'rgb(36, 104, 16)')
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.locator('.command-menu button', { hasText: /^Outline$/ }).click()
   await page.locator('.command-menu button', { hasText: /^History$/ }).click()

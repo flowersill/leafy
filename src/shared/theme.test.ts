@@ -5,6 +5,8 @@ it('parses the shipped default', () => {
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).font.body).toBe('Public Sans')
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).font.mono).toBe('Lilex')
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).light.text).toBe('#404040')
+  expect(DEFAULT_THEME.light.textSubtle).toBe('#404040')
+  expect(DEFAULT_THEME.dark.textSubtle).toBe('#888888')
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).size.lh).toBe(1.7)
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).size.block).toBe(0.75)
   expect(parseTheme(JSON.stringify(DEFAULT_THEME)).size.width).toBe(46)

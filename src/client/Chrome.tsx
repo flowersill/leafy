@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { MorphIcon, type IconInput } from 'morphicons/react'
-import { House, Leaf } from 'lucide'
+import { House, Leaf, Moon } from 'lucide'
 import { CommandMenu, type CommandItem } from './CommandMenu'
 import { IconButton } from './IconButton'
 import { ManageFolders } from './ManageFolders'
 import { Settings } from './Settings'
-import { IconFolder, IconSettings, closeIcon, menuIcon, moonIcon, sunIcon } from './icons'
+import { IconFolder, IconSettings, closeIcon, menuIcon, sunIcon } from './icons'
 
 function useMenuOpen() {
   const [open, setOpen] = useState(false)
@@ -108,7 +108,7 @@ export function Chrome({
         requestAnimationFrame(() => header.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus())
       }} />}
       <IconButton label="Switch appearance" className="theme-toggle" onClick={onToggleAppearance}>
-        <ToggleIcon icon={dark ? moonIcon : sunIcon} strokeWidth={2} />
+        <ToggleIcon icon={dark ? Moon : sunIcon} strokeWidth={2} />
       </IconButton>
     </>
   )

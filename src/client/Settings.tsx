@@ -8,6 +8,9 @@ const ROWS = [
   ['lowercaseMenus', 'Lowercase menus'],
   ['monoMenus', 'Monospace menus'],
   ['monoText', 'Monospace text'],
+  ['hideSyncedStatus', 'Hide synced status'],
+  ['hideThemeToggle', 'Hide theme toggle'],
+  ['startEditorToolsCollapsed', 'Start editor tools collapsed'],
 ] as const
 
 export function Settings({ onClose }: { onClose: () => void }) {

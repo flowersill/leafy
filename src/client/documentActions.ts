@@ -1,3 +1,5 @@
+import { postJson, requestJson } from './api'
+
 export const openAndGo = async (path: string, newTab = false) => {
   // Open synchronously so browsers don't block the tab while the API request runs.
   const tab = newTab ? window.open('about:blank', '_blank') : null
@@ -7,13 +9,7 @@ export const openAndGo = async (path: string, newTab = false) => {
   }
   if (tab) tab.opener = null
   try {
-    const r = await fetch('/api/open', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ path }),
-    })
-    const body = await r.json()
-    if (!r.ok) throw new Error(body.error || r.statusText)
+    const body = await postJson<{ id: string }>('/api/open', { path })
     if (tab) tab.location.href = `/doc/${body.id}`
     else location.href = `/doc/${body.id}`
   } catch (error) {
@@ -23,14 +19,8 @@ export const openAndGo = async (path: string, newTab = false) => {
 }
 
 export const createDocumentByName = async (name: string) => {
-  const r = await fetch('/api/documents', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name }),
-  })
-  const body = await r.json()
-  if (r.ok) location.href = `/doc/${body.id}`
-  else throw new Error(body.error)
+  const body = await postJson<{ id: string }>('/api/documents', { name })
+  location.href = `/doc/${body.id}`
 }
 
 export const postDocumentOp = async (
@@ -43,7 +33,5 @@ export const postDocumentOp = async (
   if (target?.folder !== undefined) query.set('folder', target.folder)
   if (target?.path) query.set('path', target.path)
   const qs = query.toString()
-  const r = await fetch(`/api/documents/${encodeURIComponent(n)}/${op}${qs ? `?${qs}` : ''}`, { method: 'POST', cache: 'no-store' })
-  const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body.error || r.statusText)
+  await requestJson(`/api/documents/${encodeURIComponent(n)}/${op}${qs ? `?${qs}` : ''}`, { method: 'POST', cache: 'no-store' })
 }

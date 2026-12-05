@@ -1,21 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconClose, IconFolder, IconPlus, IconRename, IconTrash } from './icons'
+import { IconClose, IconFolder, IconRename, IconTrash } from './icons'
 import { Modal } from './Modal'
+import { requestJson } from './api'
 
 type Folder = { name: string; count: number }
 type Action = { type: 'rename' | 'delete'; folder: Folder }
 
-async function requestJson(url: string, options?: RequestInit) {
-  const response = await fetch(url, { cache: 'no-store', ...options })
-  const data = await response.json()
-  if (!response.ok) throw new Error(data.error || 'Folder request failed.')
-  return data
-}
-
 async function loadFolders(): Promise<Folder[]> {
   const [names, documents]: [string[], { folder: string }[]] = await Promise.all([
-    requestJson('/api/folders'),
-    requestJson('/api/documents'),
+    requestJson<string[]>('/api/folders', { cache: 'no-store' }, 'Folder request failed.'),
+    requestJson<{ folder: string }[]>('/api/documents', { cache: 'no-store' }, 'Folder request failed.'),
   ])
   return names.map(name => ({ name, count: documents.filter(doc => doc.folder === name).length }))
 }
@@ -53,13 +47,14 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
     const path = folder ? `/api/folders/${encodeURIComponent(folder.name)}` : '/api/folders'
     try {
       if (method === 'DELETE') {
-        await requestJson(`${path}?count=${folder!.count}`, { method })
+        await requestJson(`${path}?count=${folder!.count}`, { method, cache: 'no-store' }, 'Folder request failed.')
       } else {
         await requestJson(path, {
           method,
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: method === 'POST' ? newName : rename }),
-        })
+        }, 'Folder request failed.')
       }
       if (method === 'POST') setNewName('')
       setAction(null)
@@ -150,7 +145,7 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
           <label>
             <input ref={addInput} aria-label="New folder name" placeholder="New folder name" value={newName} onChange={event => setNewName(event.target.value)} />
           </label>
-          <button type="submit" disabled={busy || !newName.trim()}><IconPlus /> Add</button>
+          <button type="submit" disabled={busy || !newName.trim()}>Add</button>
         </form>
       </div>
     </Modal>

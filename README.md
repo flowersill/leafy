@@ -35,8 +35,9 @@ The CLI starts the local server if needed and opens the page in your browser.
 - Organize documents in folders, reorder them, add tags, and move them to Archive
   or Trash. Trash can be restored or emptied.
 - Use the menu's **Settings** to choose a small font, lowercase menus,
-  monospace menus, or monospace text. These preferences are saved in your
-  browser. The appearance button switches between light and dark.
+  monospace menus, or monospace text; hide the synced status or appearance
+  button; or start with editor tools collapsed. These preferences are saved
+  in your browser. The appearance button switches between light and dark.
 - Hold **Ctrl** (or **⌘** on macOS) and click a link to open it in a new tab.
   The same shortcut opens a document from the library in a new tab.
 
