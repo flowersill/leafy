@@ -1617,6 +1617,7 @@ html[data-small-font] .landing { font-size: var(--size-md); }
 html[data-small-font] .command-menu button { font-size: 13px; }
 html[data-small-font] .command-menu-label { font-size: 12px; }
 html[data-lowercase-menus] :is(.command-menu, .command-menu button, .command-menu-label, .status-pill, .selection-bubble, .comment-bubble, .landing-fold, .settings, .comments-rail h3, .comments-rail .rail-toggle) { text-transform: lowercase; }
+html[data-lowercase-menus] .doc-block summary { text-transform: lowercase; }
 html[data-lowercase-menus] .comments-rail textarea::placeholder { text-transform: lowercase; }
 html[data-lowercase-menus] .comment-form-actions button { text-transform: lowercase; }
 html[data-lowercase-menus] .rte-link-editor-save { text-transform: lowercase; }

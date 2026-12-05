@@ -333,6 +333,22 @@ test('history initially shows ten entries and can reveal older snapshots', async
   await expect(history.locator('.history-list li')).toHaveCount(10)
 })
 
+test('document panel labels follow the lowercase menus setting', async ({ page, request }) => {
+  const { id } = await openDoc(request, '# Heading\n')
+  await page.goto(`/doc/${id}`)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  for (const label of ['History', 'Outline', 'Frontmatter']) {
+    await page.locator('.command-menu button', { hasText: new RegExp(`^${label}$`) }).click()
+  }
+  await page.keyboard.press('Escape')
+  const labels = page.locator('.doc-block summary')
+  await expect(labels).toHaveCount(3)
+  await page.evaluate(() => document.documentElement.setAttribute('data-lowercase-menus', ''))
+  for (const label of await labels.all()) await expect(label).toHaveCSS('text-transform', 'lowercase')
+  await page.evaluate(() => document.documentElement.removeAttribute('data-lowercase-menus'))
+  for (const label of await labels.all()) await expect(label).toHaveCSS('text-transform', 'none')
+})
+
 test('appearance dark sets data-theme', async ({ page, request }) => {
   await request.post('/api/documents', { data: { name: 'themed' } })
   const listed = await (await request.get('/api/documents')).json()
