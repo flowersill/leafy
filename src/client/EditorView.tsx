@@ -10,7 +10,7 @@ import { createSyncController, type SyncStatus } from './useSync'
 import { wsUrl } from '../shared/wsUrl'
 import type { Theme } from '../shared/theme'
 import type { Comment } from '../server/comments'
-import { IconComment } from './icons'
+import { IconClose, IconComment } from './icons'
 import { LinkPreview } from './LinkPreview'
 import { LinkControl } from './LinkControl'
 
@@ -54,16 +54,6 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 
   return (
     <div className="editor-tools">
-      <button
-        type="button"
-        className="editor-tools-toggle"
-        aria-expanded={open}
-        aria-label={open ? 'Collapse toolbar' : 'Expand toolbar'}
-        onMouseDown={e => e.preventDefault()}
-        onClick={toggle}
-      >
-        <MorphIcon className="icon" icon={open ? chevronRight : chevronLeft} color="currentColor" strokeWidth={1.75} />
-      </button>
       {shown && (
         <div
           className={`editor-tools-slide${phase === 'in' ? ' is-in' : phase === 'out' ? ' is-out' : ''}`}
@@ -77,6 +67,15 @@ function EditorToolbar({ editor }: { editor: Editor }) {
             if (phase === 'in') setPhase('idle')
           }}
         >
+          <button
+            type="button"
+            className="editor-tools-toggle"
+            aria-label="Collapse toolbar"
+            onMouseDown={e => e.preventDefault()}
+            onClick={toggle}
+          >
+            <IconClose />
+          </button>
           <RichTextEditor editor={editor} variant="subtle" className="editor-toolbar" labels={{ h1ControlLabel: 'Heading' }}>
             <RichTextEditor.Toolbar>
               <RichTextEditor.ControlsGroup>
@@ -93,6 +92,16 @@ function EditorToolbar({ editor }: { editor: Editor }) {
           </RichTextEditor>
         </div>
       )}
+      <button
+        type="button"
+        className="editor-tools-toggle editor-tools-chevron"
+        aria-expanded={open}
+        aria-label={open ? 'Toolbar expanded' : 'Expand toolbar'}
+        onMouseDown={e => e.preventDefault()}
+        onClick={toggle}
+      >
+        <MorphIcon className="icon" icon={open ? chevronRight : chevronLeft} color="currentColor" strokeWidth={1.75} />
+      </button>
     </div>
   )
 }

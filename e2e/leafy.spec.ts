@@ -95,6 +95,24 @@ test('view-only mode keeps selected text and toolbar controls from unlocking the
   await expect(page.locator('.editor-tools')).toBeVisible()
 })
 
+test('editor tools remain pinned and the chevron stays in place', async ({ page, request }) => {
+  const { id } = await openDoc(request, Array.from({ length: 80 }, (_, i) => `Paragraph ${i}`).join('\n\n'))
+  await page.goto(`/doc/${id}`)
+  const tools = page.locator('.editor-tools')
+  const chevron = tools.locator('.editor-tools-chevron')
+  await expect(tools).toBeVisible()
+  const initial = (await chevron.boundingBox())!
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect.poll(async () => Math.abs((await chevron.boundingBox())!.y - initial.y)).toBeLessThan(1)
+  await tools.getByRole('button', { name: 'Collapse toolbar' }).click()
+  await expect(tools.locator('.editor-toolbar')).toHaveCount(0)
+  const collapsed = (await chevron.boundingBox())!
+  expect(Math.abs(collapsed.x - initial.x)).toBeLessThan(1)
+  await chevron.click()
+  await expect(tools.getByRole('button', { name: 'Bold', exact: true })).toBeVisible()
+  expect(Math.abs((await chevron.boundingBox())!.x - initial.x)).toBeLessThan(1)
+})
+
 test('external agent write appears with highlight', async ({ page, request }) => {
   const { p, id } = await openDoc(request, '# Doc\n\nhuman paragraph\n')
   await page.goto(`/doc/${id}`)
