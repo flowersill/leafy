@@ -706,6 +706,32 @@ test('dragging a filed document onto an unfiled row moves it to the root', async
   await expect(page.locator('.root-drop').getByRole('button', { name: filed, exact: true })).toBeVisible()
 })
 
+test('custom theme roles reach status, outline, history and selection', async ({ page, request }) => {
+  const { id } = await openDoc(request, '# Heading\n\nText\n')
+  const theme = await (await request.get('/api/theme')).json()
+  theme.scheme = 'light'
+  Object.assign(theme.light, {
+    textSubtle: '#246810', outlineSubtle: '#abcdef', success: '#123456',
+    info: '#654321', action: '#345678', primary: '#456789',
+  })
+  await page.route('**/api/theme', route => route.fulfill({ json: theme }))
+  await page.route(`**/api/docs/${id}/history`, route => route.fulfill({
+    json: [{ file: 'snapshot.md', mtimeMs: 1700000000000, source: 'you' }],
+  }))
+  await page.goto(`/doc/${id}`)
+  await expect(page.locator('.status-synced')).toHaveCSS('color', 'rgb(18, 52, 86)')
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('.command-menu button', { hasText: /^Outline$/ }).click()
+  await page.locator('.command-menu button', { hasText: /^History$/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.outline button').first()).toHaveCSS('color', 'rgb(171, 205, 239)')
+  await expect(page.locator('.outline button').first()).toHaveCSS('font-family', /Lilex/)
+  await expect(page.locator('.snap-source')).toHaveCSS('color', 'rgb(36, 104, 16)')
+  expect(await page.locator('.ProseMirror').evaluate(element => getComputedStyle(element, '::selection').backgroundColor))
+    .toBe('rgb(171, 205, 239)')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ring').trim())).toBe('#345678')
+})
+
 test('table header text remains readable in light and dark themes', async ({ page, request }) => {
   const { id } = await openDoc(request, terminalTable)
   await page.goto(`/doc/${id}`)

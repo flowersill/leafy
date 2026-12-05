@@ -41,3 +41,14 @@ input smaller than 16px can cause the browser to zoom in.
 `background`, `surface`, `text`, `textMuted`, `textSubtle`, `primary`, `action`, `outline`, `outlineSubtle`, `success`, `warning`, `error`, `info`.
 
 `scheme` is `system`, `light`, or `dark`.
+
+Colors follow the fs-sdk semantic roles. `textMuted` colors secondary text;
+`textSubtle` colors history source labels. `primary` feeds the editor's primary
+token, while `action` colors links and focus rings. `outlineSubtle` is used
+for dividers, the subtle highlight and text selection, and the monospaced
+outline text. `success` and `info` color sync status text. Text on the action
+color uses fs-sdk white (`#fafafa`).
+`error` controls danger text; destructive fills use fs-sdk coral (`#ea7189`).
+
+The defaults follow the fs-sdk palette; existing `theme.json` files retain their
+own values and are not replaced when defaults change.

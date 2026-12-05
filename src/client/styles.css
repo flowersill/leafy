@@ -68,24 +68,24 @@
   --surface: #fafafa;
   --fg: #404040;
   --surface-fg: var(--fg);
-  --muted: #686868;
+  --muted: #888888;
   --border: #e0dde6;
   --input: #202020;
   --accent: #88a0a8;
-  --accent-fg: var(--fg);
+  --accent-fg: #fafafa;
   --subtle: #e0dde6;
   --subtle-fg: var(--fg);
-  --danger: #b12941;
+  --danger: #ea7189;
   --danger-text: #b12941;
-  --ring: #526a71;
+  --ring: #88a0a8;
   --success: #b4ceb3;
   --warning: #f7ecca;
-  --info: #686868;
+  --info: #888888;
   --overlay: color-mix(in srgb, var(--surface) 50%, transparent);
   --background: var(--bg);
   --text: var(--fg);
   --text-muted: var(--muted);
-  --text-subtle: var(--muted);
+  --text-subtle: #888888;
   --primary: var(--accent);
   --action: var(--accent);
   --outline: var(--input);
@@ -111,6 +111,7 @@ body {
   color: var(--fg);
   background: var(--bg);
 }
+::selection { background: var(--subtle); color: var(--subtle-fg); }
 
 .app { min-height: 100%; }
 
@@ -379,9 +380,12 @@ body {
   background: none; border: 0; padding: 0;
 }
 .status-pill.status-synced {
-  color: var(--quiet-line);
+  color: var(--success);
   font-family: var(--font-mono);
 }
+.status-pill.status-connecting,
+.status-pill.status-saving,
+.status-pill.status-offline { color: var(--info); }
 
 .banner {
   background: var(--surface); border: 1px solid var(--danger-text); color: var(--danger-text);
@@ -765,6 +769,7 @@ body {
   padding-bottom: 0;
   padding-right: 0;
   font: 10px/1.4 var(--font-mono);
+  color: var(--subtle);
 }
 .doc-column .outline .lvl-1 { padding-left: 0; }
 .doc-column .outline .lvl-2 { padding-left: 12px; }
@@ -807,7 +812,7 @@ body {
 }
 .doc-block .history-body li button:hover,
 .doc-block .history-body li button.is-selected { color: var(--fg); }
-.doc-block .snap-source { color: var(--muted); font: 10px/1.4 var(--font-mono); }
+.doc-block .snap-source { color: var(--text-subtle); font: 10px/1.4 var(--font-mono); }
 .doc-block .history-body pre {
   font: 11px/1.5 var(--font-mono);
   background: none;
