@@ -10,7 +10,7 @@ import type { CommandItem } from './CommandMenu'
 import { IconButton } from './IconButton'
 import { Chrome, ToggleIcon } from './Chrome'
 import { useTheme } from './useTheme'
-import { IconArchive, IconComment, IconFrontmatter, IconHistory, IconHome, IconList, IconVisibility, IconPlus, IconTrash, lockIcon, unlockIcon } from './icons'
+import { IconArchive, IconComment, IconFrontmatter, IconHistory, IconList, IconVisibility, IconPlus, IconTrash, lockIcon, unlockIcon } from './icons'
 import type { SyncStatus } from './useSync'
 import type { Comment } from '../server/comments'
 import { fileStem } from '../shared/fileDisplay'
@@ -103,7 +103,6 @@ export function App({ docId }: { docId: string }) {
   }
 
   const items: CommandItem[] = [
-    { id: 'home', group: 'nav', label: 'Home', icon: <IconHome />, run: () => { location.href = '/' } },
     {
       id: 'new',
       group: 'nav',
@@ -128,6 +127,7 @@ export function App({ docId }: { docId: string }) {
     <>
       <Chrome
         items={items}
+        showHome
         onToggleAppearance={() => putScheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')}
       />
       {confirmOp && <ConfirmAction

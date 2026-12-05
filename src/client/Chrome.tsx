@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MorphIcon, type IconInput } from 'morphicons/react'
+import { House, Leaf } from 'lucide'
 import { CommandMenu, type CommandItem } from './CommandMenu'
 import { IconButton } from './IconButton'
 import { ManageFolders } from './ManageFolders'
@@ -42,16 +43,20 @@ export function Chrome({
   items,
   onToggleAppearance,
   onFoldersChange,
+  showHome = false,
 }: {
   items: CommandItem[]
   onToggleAppearance: () => void
   onFoldersChange?: () => void
+  showHome?: boolean
 }) {
   const [open, setOpen] = useMenuOpen()
   const [managingFolders, setManagingFolders] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const header = useRef<HTMLElement>(null)
   const dark = useResolvedDark()
+  const [homeHovered, setHomeHovered] = useState(false)
+  const [homeFocused, setHomeFocused] = useState(false)
   const folderItem: CommandItem = {
     id: 'folders',
     group: 'nav',
@@ -72,6 +77,20 @@ export function Chrome({
     <>
       <div className="chrome-bar chrome-bar-top" aria-hidden="true" />
       <div className="chrome-bar chrome-bar-bottom" aria-hidden="true" />
+      {showHome && (
+        <a
+          href="/"
+          className="icon-btn home-link"
+          aria-label="Home"
+          title="Home"
+          onMouseEnter={() => setHomeHovered(true)}
+          onMouseLeave={() => setHomeHovered(false)}
+          onFocus={() => setHomeFocused(true)}
+          onBlur={() => setHomeFocused(false)}
+        >
+          <MorphIcon className="icon" icon={homeHovered || homeFocused ? House : Leaf} color="currentColor" strokeWidth={1.75} reducedMotion="user" />
+        </a>
+      )}
       <header className="doc-header" ref={header}>
         <IconButton label="Menu" className={`menu-toggle${open ? ' is-active' : ''}`} expanded={open} onClick={() => setOpen(v => !v)}>
           <ToggleIcon icon={open ? closeIcon : menuIcon} />

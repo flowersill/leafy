@@ -30,12 +30,6 @@ export const IconTrash = () => (
   </Svg>
 )
 
-export const IconHome = () => (
-  <Svg>
-    <path d="M4 11l8-7 8 7M6 10.5V20h12v-9.5" {...stroke} />
-  </Svg>
-)
-
 export const IconFolder = () => (
   <Svg>
     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" {...stroke} />

@@ -269,14 +269,23 @@ test('command menu new document opens the editor', async ({ page }) => {
   await expect(page.locator('.editor-host')).toContainText(name)
 })
 
-test('command menu goes home from a doc', async ({ page, request }) => {
+test('home link morphs on hover and goes home from a doc', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await request.post('/api/documents', { data: { name: 'menu-home' } })
   const listed = await (await request.get('/api/documents')).json()
   const id = (await (await request.post('/api/open', { data: { path: listed.find((s: any) => s.name === 'menu-home.md').path } })).json()).id
   await page.goto(`/doc/${id}`)
+  const home = page.getByRole('link', { name: 'Home', exact: true })
+  await expect(home).toBeVisible()
+  const leaf = await home.locator('svg').innerHTML()
+  await home.hover()
+  await expect.poll(() => home.locator('svg').innerHTML()).not.toBe(leaf)
   await page.locator('.menu-toggle').click()
-  await page.locator('.command-menu button', { hasText: 'Home' }).click()
+  await expect(page.locator('.command-menu').getByRole('button', { name: 'Home', exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await home.click()
   await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0)
 })
 
 test('delete then restore then empty trash', async ({ page, request }) => {

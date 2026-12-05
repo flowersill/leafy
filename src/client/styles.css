@@ -310,6 +310,13 @@ body {
   right: var(--space-md);
   z-index: 5;
 }
+.home-link {
+  position: fixed;
+  top: var(--space-md);
+  left: var(--space-md);
+  z-index: 5;
+}
+.home-link:hover { color: var(--fg); }
 .doc-tools-left {
   position: fixed;
   bottom: 1rem;
@@ -1420,6 +1427,7 @@ input:focus-visible, textarea:focus-visible { border-color: var(--ring); }
 @media (max-width: 720px) {
   .landing { padding: var(--space-xl) var(--space-sm) var(--space-2xl); }
   .doc-header { top: max(var(--space-xs), env(safe-area-inset-top)); right: max(var(--space-xxs), env(safe-area-inset-right)); }
+  .home-link { top: max(var(--space-xs), env(safe-area-inset-top)); left: max(var(--space-xxs), env(safe-area-inset-left)); }
   .editor-tools { width: calc(100% - 32px); z-index: 4; }
 }
 
