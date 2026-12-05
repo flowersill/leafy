@@ -10,12 +10,13 @@ import type { CommandItem } from './CommandMenu'
 import { IconButton } from './IconButton'
 import { Chrome, ToggleIcon } from './Chrome'
 import { useTheme } from './useTheme'
-import { IconArchive, IconComment, IconFrontmatter, IconHistory, IconList, IconVisibility, IconPlus, IconTrash, lockIcon, unlockIcon } from './icons'
+import { IconArchive, IconComment, IconFrontmatter, IconHistory, IconList, IconVisibility, IconTrash, lockIcon, unlockIcon } from './icons'
 import type { SyncStatus } from './useSync'
 import type { Comment } from '../server/comments'
 import { fileStem } from '../shared/fileDisplay'
 import { ConfirmAction } from './ConfirmAction'
-import { createDocumentByName, postDocumentOp } from './documentActions'
+import { postDocumentOp } from './documentActions'
+import { createDocumentCommand } from './createDocumentCommand'
 
 const OUTLINE_KEY = 'leafy.outline'
 const COMMENTS_KEY = 'leafy.comments'
@@ -103,16 +104,7 @@ export function App({ docId }: { docId: string }) {
   }
 
   const items: CommandItem[] = [
-    {
-      id: 'new',
-      group: 'nav',
-      label: 'Create new doc',
-      icon: <IconPlus />,
-      prompt: 'create-new-doc.md',
-      run: name => {
-        if (name) createDocumentByName(name).catch(e => setFileError(e.message))
-      },
-    },
+    createDocumentCommand(setFileError),
     { id: 'History', group: 'view', label: 'History', icon: <IconHistory />, trailing: <IconVisibility open={showHistory} />, active: showHistory, stayOpen: true, run: toggleHistory },
     { id: 'outline', group: 'view', label: 'Outline', icon: <IconList />, trailing: <IconVisibility open={showOutline} />, active: showOutline, stayOpen: true, run: toggleOutline },
     { id: 'Frontmatter', group: 'view', label: 'Frontmatter', icon: <IconFrontmatter />, trailing: <IconVisibility open={showFrontmatter} />, active: showFrontmatter, stayOpen: true, run: toggleFrontmatter },

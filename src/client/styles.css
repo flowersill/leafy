@@ -85,7 +85,7 @@
   --background: var(--bg);
   --text: var(--fg);
   --text-muted: var(--muted);
-  --text-subtle: #888888;
+  --text-subtle: #404040;
   --primary: var(--accent);
   --action: var(--accent);
   --outline: var(--input);
@@ -361,6 +361,7 @@ body {
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .icon { width: 1.1rem; height: 1.1rem; display: block; flex-shrink: 0; }
+:is(.icon, .rte-editor-icon, .ext-table-grip svg) { color: var(--text-subtle); }
 
 .status-pill {
   display: inline-flex; align-items: center; gap: 6px;
@@ -727,6 +728,7 @@ body {
   font: 400 1em/1.4 var(--font-mono);
 }
 .new-document .document-name-ext { min-width: 44px; min-height: 44px; }
+.new-document .tag-add { width: 44px; }
 .new-document .tag-add:hover { color: var(--fg); }
 
 .doc-column .outline {
@@ -994,6 +996,7 @@ body {
   color: var(--muted);
   line-height: 1;
 }
+.command-menu-prompt > button[type='submit'] { justify-content: center; }
 
 @media (max-width: 720px) {
   .doc-tools-left {
@@ -1440,6 +1443,7 @@ input:focus-visible, textarea:focus-visible { border-color: var(--ring); }
 }
 .manage-folders .folder-name { color: var(--fg); }
 .manage-folders .folder-actions .folder-name { flex: 0 1 auto; }
+.manage-folders .folder-fields > button { justify-content: center; }
 .manage-folders .folder-close,
 .manage-folders .folder-actions > button { border: 0; justify-content: center; }
 .manage-folders .folder-delete { margin-left: auto; }
@@ -1579,6 +1583,16 @@ html[data-lowercase-menus] .doc-block summary { text-transform: lowercase; }
 html[data-lowercase-menus] .comments-rail textarea::placeholder { text-transform: lowercase; }
 html[data-lowercase-menus] .comment-form-actions button { text-transform: lowercase; }
 html[data-lowercase-menus] .rte-link-editor-save { text-transform: lowercase; }
+html[data-lowercase-menus] :is(
+  .manage-folders h2, .manage-folders button, .folder-fields label,
+  .manage-folders .trash-warn p, .confirm-action h2, .confirm-action button,
+  .history-body .row-action-text, .history-body .snap-source, .history-body .rail-empty,
+  .landing-archive .row-action-text, .landing-trash .row-action-text, .empty-trash,
+  .trash-warn-actions button, .comments-rail .general, .comments-rail .unanchored,
+  .ext-dropdown-item
+) { text-transform: lowercase; }
+html[data-lowercase-menus] :is(.manage-folders input, .command-menu-prompt input) { text-transform: none; }
+html[data-lowercase-menus] :is(.manage-folders input, .comments-rail input)::placeholder { text-transform: lowercase; }
 html[data-mono-menus] :is(.command-menu, .selection-bubble, .settings, [data-slot='popover-content']:has(.rte-link-editor)) { font-family: var(--font-mono); }
 html[data-mono-text] :is(.editor-host .ProseMirror, .filename-row, .comments-rail) { font-family: var(--font-mono); }
 
@@ -1651,3 +1665,6 @@ html[data-mono-menus] :is(.manage-folders, .confirm-action, .doc-block summary, 
   font-family: var(--font-mono);
 }
 html[data-mono-text] .document-title { font-family: var(--font-mono); }
+.reorder-handle, .tag-add, .new-document .tag-add { color: var(--text-subtle); }
+html[data-hide-synced-status] .status-pill.status-synced,
+html[data-hide-theme-toggle] .theme-toggle { display: none; }

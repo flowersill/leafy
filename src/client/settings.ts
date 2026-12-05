@@ -3,6 +3,9 @@ export type Settings = {
   lowercaseMenus: boolean
   monoMenus: boolean
   monoText: boolean
+  hideSyncedStatus: boolean
+  hideThemeToggle: boolean
+  startEditorToolsCollapsed: boolean
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -10,6 +13,9 @@ const DEFAULT_SETTINGS: Settings = {
   lowercaseMenus: true,
   monoMenus: false,
   monoText: false,
+  hideSyncedStatus: false,
+  hideThemeToggle: false,
+  startEditorToolsCollapsed: false,
 }
 
 const SETTINGS_KEY = 'leafy.settings'
@@ -24,6 +30,9 @@ export function loadSettings(): Settings {
       lowercaseMenus: typeof raw.lowercaseMenus === 'boolean' ? raw.lowercaseMenus : DEFAULT_SETTINGS.lowercaseMenus,
       monoMenus: boolean(raw.monoMenus),
       monoText: boolean(raw.monoText),
+      hideSyncedStatus: boolean(raw.hideSyncedStatus),
+      hideThemeToggle: boolean(raw.hideThemeToggle),
+      startEditorToolsCollapsed: boolean(raw.startEditorToolsCollapsed),
     }
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -36,6 +45,8 @@ export function applySettings(settings: Settings) {
   el.toggleAttribute('data-lowercase-menus', settings.lowercaseMenus)
   el.toggleAttribute('data-mono-menus', settings.monoMenus)
   el.toggleAttribute('data-mono-text', settings.monoText)
+  el.toggleAttribute('data-hide-synced-status', settings.hideSyncedStatus)
+  el.toggleAttribute('data-hide-theme-toggle', settings.hideThemeToggle)
 }
 
 export function saveSettings(settings: Settings) {

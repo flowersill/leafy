@@ -14,6 +14,7 @@ import { chevronRight, IconClose, IconComment } from './icons'
 import { LinkPreview } from './LinkPreview'
 import { LinkControl } from './LinkControl'
 import { prefersReducedMotion } from './motion'
+import { loadSettings } from './settings'
 
 export interface EditorHandle {
   editor: Editor
@@ -29,8 +30,8 @@ interface Bubble {
 const chevronLeft = 'M15 6l-6 6 6 6'
 
 function EditorToolbar({ editor }: { editor: Editor }) {
-  const [open, setOpen] = useState(true)
-  const [shown, setShown] = useState(true)
+  const [open, setOpen] = useState(() => !loadSettings().startEditorToolsCollapsed)
+  const [shown, setShown] = useState(open)
   const [phase, setPhase] = useState<'in' | 'out' | 'idle'>('idle')
   const toggle = () => {
     if (open) {
@@ -206,6 +207,16 @@ export function EditorView({
       const coords = (ed as Editor).view.coordsAtPos(from)
       setBubble({ x: coords.left, y: coords.top - 54, text })
     })
+    const onNativeSelectionChange = () => {
+      if (editor.isEditable) return
+      const selection = document.getSelection()
+      const root = editor.view.dom
+      if (!selection || selection.isCollapsed || !selection.anchorNode || !selection.focusNode ||
+          !root.contains(selection.anchorNode) || !root.contains(selection.focusNode)) {
+        setBubble(null)
+      }
+    }
+    document.addEventListener('selectionchange', onNativeSelectionChange)
     editor.on('transaction', ({ transaction }) => {
       if (transaction.docChanged && !transaction.getMeta('remoteMerge')) ctl.noteLocalEdit()
       if (transaction.docChanged && !transaction.getMeta('commentHighlights')) {
@@ -224,6 +235,7 @@ export function EditorView({
     }
     editor.view.dom.addEventListener(FOCUS_COMMENT_EVENT, onFocus)
     return () => {
+      document.removeEventListener('selectionchange', onNativeSelectionChange)
       editor.view.dom.removeEventListener(FOCUS_COMMENT_EVENT, onFocus)
       editorRef.current = null
       setEditor(null)

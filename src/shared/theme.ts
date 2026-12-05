@@ -48,7 +48,7 @@ export const DEFAULT_THEME: Theme = {
   size: { md: 16, lg: 16, lh: 1.7, block: 0.75, width: 46 },
   light: {
     background: '#f1f1f1', surface: '#fafafa', text: '#404040',
-    textMuted: '#888888', textSubtle: '#888888', primary: '#88a0a8',
+    textMuted: '#888888', textSubtle: '#404040', primary: '#88a0a8',
     action: '#88a0a8', outline: '#202020', outlineSubtle: '#e0dde6',
     success: '#b4ceb3', warning: '#f7ecca', error: '#b12941', info: '#888888',
   },
