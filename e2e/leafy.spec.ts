@@ -171,6 +171,8 @@ test('selection comment flows to api and agent reply appears in rail', async ({ 
   const rail = page.locator('.comments-rail')
   await expect(rail.getByRole('textbox', { name: 'Comment', exact: true })).toHaveAttribute('placeholder', 'Comment')
   await expect(rail.getByRole('button', { name: 'Add comment' })).toBeVisible()
+  await expect(rail.getByRole('button', { name: 'Add comment' })).toHaveAttribute('type', 'button')
+  await expect(rail.getByRole('button', { name: 'Cancel' })).toHaveAttribute('type', 'button')
   await page.evaluate(() => document.documentElement.setAttribute('data-lowercase-menus', ''))
   await expect(rail.locator('textarea')).toHaveCSS('text-transform', 'none')
   expect(await rail.locator('textarea').evaluate(el => getComputedStyle(el, '::placeholder').textTransform)).toBe('lowercase')

@@ -125,7 +125,7 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
                     Folder name
                     <input ref={actionInput} value={rename} onChange={event => setRename(event.target.value)} />
                   </label>
-                  <button disabled={busy || !rename.trim()}>Save</button>
+                  <button type="submit" disabled={busy || !rename.trim()}>Save</button>
                   <button type="button" disabled={busy} onClick={cancelAction}>Cancel</button>
                 </form>
               )}
@@ -150,7 +150,7 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
           <label>
             <input ref={addInput} aria-label="New folder name" placeholder="New folder name" value={newName} onChange={event => setNewName(event.target.value)} />
           </label>
-          <button disabled={busy || !newName.trim()}><IconPlus /> Add</button>
+          <button type="submit" disabled={busy || !newName.trim()}><IconPlus /> Add</button>
         </form>
       </div>
     </Modal>

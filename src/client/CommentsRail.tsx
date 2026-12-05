@@ -96,7 +96,7 @@ export function CommentsRail({
         Comments
         <span className="rail-heading-actions">
           {comments.some(c => c.resolved) && (
-            <button className="rail-toggle" onClick={() => setShowResolved(v => !v)}>
+            <button type="button" className="rail-toggle" onClick={() => setShowResolved(v => !v)}>
               {showResolved ? 'Hide resolved' : 'Show resolved'}
             </button>
           )}
@@ -117,10 +117,10 @@ export function CommentsRail({
             }}
           />
           <div className="comment-form-actions">
-            <button className="restore" onClick={submitComment}>
+            <button type="button" className="restore" onClick={submitComment}>
               Add comment
             </button>
-            <button className="rail-toggle" onClick={onClearPendingAnchor}>
+            <button type="button" className="rail-toggle" onClick={onClearPendingAnchor}>
               Cancel
             </button>
           </div>
@@ -168,7 +168,7 @@ export function CommentsRail({
                       if (e.key === 'Enter') submitReply(c.id)
                     }}
                   />
-                  <button className="rail-toggle" onClick={() => post(`/comments/${c.id}/resolve`, { author: 'you' })}>
+                  <button type="button" className="rail-toggle" onClick={() => post(`/comments/${c.id}/resolve`, { author: 'you' })}>
                     Resolve
                   </button>
                 </div>
