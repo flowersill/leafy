@@ -1129,7 +1129,7 @@ button.document-name-ext {
   bottom: max(3.25rem, calc(env(safe-area-inset-bottom) + 2.5rem));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 4;
+  z-index: 5;
   display: flex;
   justify-content: flex-end;
   align-items: flex-start;
@@ -1420,7 +1420,7 @@ input:focus-visible, textarea:focus-visible { border-color: var(--ring); }
 @media (max-width: 720px) {
   .landing { padding: var(--space-xl) var(--space-sm) var(--space-2xl); }
   .doc-header { top: max(var(--space-xs), env(safe-area-inset-top)); right: max(var(--space-xxs), env(safe-area-inset-right)); }
-  .editor-tools { width: calc(100% - 32px); }
+  .editor-tools { width: calc(100% - 32px); z-index: 4; }
 }
 
 .manage-folders .folder-name,

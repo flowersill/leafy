@@ -54,10 +54,12 @@ test('main toolbar adds a link to selected text', async ({ page, request }) => {
   await page.goto(`/doc/${id}`)
   const editor = page.locator('.editor-host .ProseMirror')
   await expect(editor).toContainText('Link this text')
-  await editor.click()
+  await editor.getByText('Link this text').click()
   await page.keyboard.press('Home')
   await page.keyboard.press('Shift+End')
+  await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('Link this text')
   await page.locator('.editor-tools button[aria-label="Link"]').click()
+  await expect(page.getByRole('textbox', { name: 'Enter URL' })).toBeFocused()
   await expect(editor.locator('.link-editor-selection')).toHaveText('Link this text')
   await page.getByRole('textbox', { name: 'Enter URL' }).fill('https://example.com')
   await page.getByRole('button', { name: 'Save' }).click()
@@ -174,6 +176,11 @@ test('selection comment flows to api and agent reply appears in rail', async ({ 
   await expect(rail.getByRole('button', { name: 'Add comment' })).toBeVisible()
   await expect(rail.getByRole('button', { name: 'Add comment' })).toHaveAttribute('type', 'button')
   await expect(rail.getByRole('button', { name: 'Cancel' })).toHaveAttribute('type', 'button')
+  const toolbarToggle = page.locator('.editor-tools-chevron')
+  const toggleBox = (await toolbarToggle.boundingBox())!
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('.editor-tools-chevron') !== null, {
+    x: toggleBox.x + toggleBox.width / 2, y: toggleBox.y + toggleBox.height / 2,
+  })).toBe(true)
   await page.evaluate(() => document.documentElement.setAttribute('data-lowercase-menus', ''))
   await expect(rail.locator('textarea')).toHaveCSS('text-transform', 'none')
   expect(await rail.locator('textarea').evaluate(el => getComputedStyle(el, '::placeholder').textTransform)).toBe('lowercase')
