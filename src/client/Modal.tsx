@@ -13,7 +13,7 @@ export function Modal({ className, labelledBy, initialFocus, onClose, onEscape, 
   useEffect(() => {
     dialog.current?.showModal()
     initialFocus.current?.focus()
-  }, [])
+  }, [initialFocus])
 
   return (
     <dialog

@@ -89,6 +89,7 @@ For theme customization, see the
 
 ```bash
 npm run typecheck
+npm run lint
 npm test
 npm run build
 npm run e2e
