@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Editor } from '@tiptap/core'
-import { DocBlock } from './FrontmatterCard'
+import { DocBlock } from './DocBlock'
 import { extractOutline, type OutlineEntry } from './outline'
 
 export function Sidebar({ editor }: { editor: Editor | null }) {

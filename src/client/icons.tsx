@@ -102,6 +102,8 @@ export const IconComment = () => (
 
 export const menuIcon = 'M4 7h16M4 12h16M4 17h16'
 export const closeIcon = 'M6 6l12 12M18 6L6 18'
+export const chevronRight = 'M9 6l6 6-6 6'
+export const chevronDown = 'M6 9l6 6 6-6'
 
 export const lockIcon: IconNode = [
   ['rect', { x: 6, y: 11, width: 12, height: 10, rx: 1.5 }],

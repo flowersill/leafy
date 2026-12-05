@@ -10,9 +10,10 @@ import { createSyncController, type SyncStatus } from './useSync'
 import { wsUrl } from '../shared/wsUrl'
 import type { Theme } from '../shared/theme'
 import type { Comment } from '../server/comments'
-import { IconClose, IconComment } from './icons'
+import { chevronRight, IconClose, IconComment } from './icons'
 import { LinkPreview } from './LinkPreview'
 import { LinkControl } from './LinkControl'
+import { prefersReducedMotion } from './motion'
 
 export interface EditorHandle {
   editor: Editor
@@ -25,12 +26,7 @@ interface Bubble {
   text: string
 }
 
-const chevronRight = 'M9 6l6 6-6 6'
 const chevronLeft = 'M15 6l-6 6 6 6'
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 function EditorToolbar({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(true)

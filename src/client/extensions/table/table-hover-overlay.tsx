@@ -21,6 +21,7 @@ import { DropdownMenuContent } from "../ui/dropdown-content";
 import { DropdownMenuItem } from "../ui/dropdown-item";
 import { DropdownMenu } from "../ui/dropdown-menu";
 import { DropdownMenuSeparator } from "../ui/dropdown-separator";
+import { prefersReducedMotion } from "../../motion";
 
 interface TableColumnLayout {
   center: number;
@@ -278,7 +279,7 @@ export const TableHoverOverlay = ({
         setHoveredCol(null);
         setHoveredRow(null);
       };
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = prefersReducedMotion();
       if (menuWasOpen && !reduce) {
         hideTimer.current = setTimeout(finish, 150);
       } else {

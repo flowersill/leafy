@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DocBlock } from './FrontmatterCard'
+import { DocBlock } from './DocBlock'
 import { ConfirmAction } from './ConfirmAction'
 
 interface SnapshotEntry {

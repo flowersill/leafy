@@ -53,6 +53,7 @@ test('main toolbar adds a link to selected text', async ({ page, request }) => {
   const { id } = await openDoc(request, 'Link this text\n')
   await page.goto(`/doc/${id}`)
   const editor = page.locator('.editor-host .ProseMirror')
+  await expect(editor).toContainText('Link this text')
   await editor.click()
   await page.keyboard.press('Home')
   await page.keyboard.press('Shift+End')

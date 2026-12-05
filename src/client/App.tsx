@@ -31,17 +31,17 @@ import {
   moonIcon,
   sunIcon,
   unlockIcon,
+  chevronRight,
+  chevronDown,
 } from './icons'
 import type { SyncStatus } from './useSync'
 import type { Comment } from '../server/comments'
 import type { DocumentInfo } from '../server/documents'
 import type { FolderDocument } from '../server/documentFiles'
 import { countTags } from '../shared/tags'
+import { fileStem } from '../shared/fileDisplay'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
 import { ConfirmAction } from './ConfirmAction'
-
-const chevronRight = 'M9 6l6 6-6 6'
-const chevronDown = 'M6 9l6 6 6-6'
 
 const OUTLINE_KEY = 'leafy.outline'
 const ONBOARD_KEY = 'leafy.onboarding'
@@ -69,11 +69,6 @@ const openAndGo = async (path: string, newTab = false) => {
     tab?.close()
     alert(`leafy: ${error instanceof Error ? error.message : 'could not open document'}`)
   }
-}
-
-const documentNameFromPath = (path: string) => {
-  const base = path.replace(/\\/g, '/').split('/').pop() ?? ''
-  return base.replace(/\.md$/i, '')
 }
 
 const createDocumentByName = async (name: string) => {
@@ -265,7 +260,7 @@ export function App({ docId }: { docId: string }) {
   const goFileOp = async (op: 'archive' | 'delete') => {
     setFileError('')
     try {
-      await postDocumentOp(documentNameFromPath(docPath), op, { path: docPath })
+      await postDocumentOp(fileStem(docPath), op, { path: docPath })
       location.href = '/'
     } catch (e: any) {
       setFileError(e.message)
@@ -302,7 +297,7 @@ export function App({ docId }: { docId: string }) {
       />
       {confirmOp && <ConfirmAction
         title={confirmOp === 'archive' ? 'Archive document?' : 'Move document to trash?'}
-        message={`${documentNameFromPath(docPath)}.md will be moved to ${confirmOp === 'archive' ? 'Archive' : 'Trash'}. You can restore it later.`}
+        message={`${fileStem(docPath)}.md will be moved to ${confirmOp === 'archive' ? 'Archive' : 'Trash'}. You can restore it later.`}
         confirmLabel={confirmOp === 'archive' ? 'Archive' : 'Move to trash'}
         onCancel={() => setConfirmOp(null)}
         onConfirm={() => { const op = confirmOp; setConfirmOp(null); void goFileOp(op) }}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
+import { prefersReducedMotion } from './motion'
 
 export type CommandItem = {
   id: string
@@ -29,7 +30,7 @@ export function CommandMenu({
   const [phase, setPhase] = useState<'in' | 'out' | 'idle'>(open ? 'in' : 'idle')
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduce = prefersReducedMotion()
     if (open) {
       setPresent(true)
       setPhase(reduce ? 'idle' : 'in')
