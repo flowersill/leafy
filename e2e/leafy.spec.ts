@@ -285,6 +285,36 @@ test('history block hides from the menu', async ({ page, request }) => {
   await expect(page.locator('.command-menu')).toBeVisible()
 })
 
+test('document title follows the filename after rename', async ({ page, request }) => {
+  const name = `title-${Date.now()}`
+  const created = await request.post('/api/documents', { data: { name } })
+  const { id } = await created.json()
+  await page.goto(`/doc/${id}`)
+  await expect(page).toHaveTitle(`${name}.md · leafy`)
+  const filename = page.getByRole('textbox', { name: 'Filename' })
+  await filename.fill(`${name}-renamed`)
+  await filename.press('Enter')
+  await expect(page).toHaveTitle(`${name}-renamed.md · leafy`)
+})
+
+test('history initially shows ten entries and can reveal older snapshots', async ({ page, request }) => {
+  const { id } = await openDoc(request, 'History test\n')
+  const entries = Array.from({ length: 14 }, (_, index) => ({
+    file: `${index}.md`, mtimeMs: 1700000000000 - index * 1000, source: 'you',
+  }))
+  await page.route(`**/api/docs/${id}/history`, route => route.fulfill({ json: entries }))
+  await page.goto(`/doc/${id}`)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('.command-menu button', { hasText: /^History$/ }).click()
+  await page.keyboard.press('Escape')
+  const history = page.locator('.history-block')
+  await expect(history.locator('.history-list li')).toHaveCount(10)
+  await history.getByRole('button', { name: 'Show all 14' }).click()
+  await expect(history.locator('.history-list li')).toHaveCount(14)
+  await history.getByRole('button', { name: 'Show recent' }).click()
+  await expect(history.locator('.history-list li')).toHaveCount(10)
+})
+
 test('appearance dark sets data-theme', async ({ page, request }) => {
   await request.post('/api/documents', { data: { name: 'themed' } })
   const listed = await (await request.get('/api/documents')).json()

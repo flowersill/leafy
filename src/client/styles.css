@@ -794,6 +794,7 @@ body {
   flex-direction: column;
   gap: 10px;
 }
+.doc-block .history-body .history-list { max-height: 240px; overflow-y: auto; }
 .doc-block .history-body li { display: flex; gap: 8px; align-items: baseline; margin: 0; }
 .doc-block .history-body li button {
   background: none;

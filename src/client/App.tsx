@@ -210,6 +210,11 @@ export function App({ docId }: { docId: string }) {
   const onComments = useCallback((c: unknown[]) => setComments(c as Comment[]), [])
 
   useEffect(() => {
+    document.title = docPath ? `${docPath.replace(/\\/g, '/').split('/').pop()} · leafy` : 'leafy'
+    return () => { document.title = 'leafy' }
+  }, [docPath])
+
+  useEffect(() => {
     fetch(`/api/docs/${docId}/comments`)
       .then(r => r.json())
       .then(c => Array.isArray(c) && setComments(c))
