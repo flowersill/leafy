@@ -184,7 +184,7 @@ export function EditorView({
   }, [bubble])
 
   useEffect(() => {
-    const editor = createEditor(host.current!, { onUpdate: () => {} })
+    const editor = createEditor(host.current!)
     editorRef.current = editor
     setEditor(editor)
     const ctl = createSyncController({

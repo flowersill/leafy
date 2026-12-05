@@ -9,7 +9,7 @@ const patchOf = (a: string, b: string) => dmp.patch_toText(dmp.patch_make(a, b))
 // Corpus text as the editor would serialize it, so patches align with the
 // editor's own markdown output.
 const norm = (md: string) => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, md)
   const out = getMarkdown(ed)
   ed.destroy()
@@ -33,7 +33,7 @@ const replaceInDoc = (ed: ReturnType<typeof createEditor>, find: string, replace
 it('applies an external change to a clean editor', () => {
   const base = norm('# T\n\nfirst para\n\nsecond para')
   const next = base.replace('second para', 'second para, agent-edited')
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, base)
   const r = applyRemotePatch(ed, patchOf(base, next))
   expect(r).toMatchObject({ failures: 0, changed: true })
@@ -44,7 +44,7 @@ it('applies an external change to a clean editor', () => {
 it('merges when the editor has local unsaved edits elsewhere', () => {
   const base = norm('# T\n\nalpha para\n\nomega para')
   const remote = base.replace('omega para', 'omega para grown by agent')
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, base)
   replaceInDoc(ed, 'alpha', 'ALPHA-LOCAL')
   const r = applyRemotePatch(ed, patchOf(base, remote))
@@ -58,7 +58,7 @@ it('merges when the editor has local unsaved edits elsewhere', () => {
 it('cursor in an untouched block survives', () => {
   const base = norm('first\n\nsecond\n\nthird')
   const remote = base.replace('third', 'third CHANGED')
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, base)
   const sel = TextSelection.create(ed.state.doc, 3)
   ed.view.dispatch(ed.state.tr.setSelection(sel))
@@ -70,7 +70,7 @@ it('cursor in an untouched block survives', () => {
 it('reports failures on unpatchable hunks', () => {
   const base = norm('one two three')
   const remote = base.replace('two', 'TWO')
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, norm('totally different document body with nothing in common at all'))
   const r = applyRemotePatch(ed, patchOf(base, remote))
   expect(r.failures).toBeGreaterThan(0)

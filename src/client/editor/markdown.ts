@@ -1,12 +1,11 @@
 import { Editor } from '@tiptap/core'
 import { buildExtensions } from './extensions'
 
-export function createEditor(container: HTMLElement | null, opts: { onUpdate: (ed: Editor) => void }): Editor {
+export function createEditor(container: HTMLElement | null): Editor {
   return new Editor({
     ...(container ? { element: container } : {}),
     extensions: buildExtensions(),
     content: '',
-    onUpdate: ({ editor }) => opts.onUpdate(editor as Editor),
   })
 }
 
