@@ -392,7 +392,6 @@ export function Landing() {
   const [folders, setFolders] = useState<string[]>([])
   const [addingDocumentIn, setAddingDocumentIn] = useState<string | null>(null)
   const [documentDraft, setDocumentDraft] = useState('')
-  const [dropOn, setDropOn] = useState<string | null>(null)
   const [draggingFromFolder, setDraggingFromFolder] = useState(false)
   const documentInput = useRef<HTMLInputElement>(null)
   const [archived, setArchived] = useState<FolderDocument[]>([])
@@ -412,7 +411,6 @@ export function Landing() {
   const [confirmOp, setConfirmOp] = useState<{ document: DocumentInfo; op: 'archive' | 'delete' } | null>(null)
   const [formError, setFormError] = useState('')
   const { putScheme } = useTheme()
-  const dragFrom = useRef<string | null>(null)
   const reorderStatus = useFileReorder((fromPath, toPath) => {
     if (!documents) return
     const from = documents.findIndex(document => document.path === fromPath)
@@ -604,34 +602,6 @@ export function Landing() {
   const banner =
     formError ||
     (error === 'already exists' && stem && !rootHasStem && !addingDocumentIn ? '' : error)
-  const allowFolderDrop = (e: React.DragEvent) => {
-    if (!dragFrom.current) return
-    e.preventDefault()
-    e.dataTransfer.dropEffect = 'move'
-  }
-  const enterFolder = (folder: string) => (e: React.DragEvent) => {
-    if (!dragFrom.current) return
-    e.preventDefault()
-    setDropOn(folder || '/')
-  }
-  const leaveFolder = (folder: string) => (e: React.DragEvent<HTMLDivElement>) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node)) return
-    const key = folder || '/'
-    setDropOn(v => (v === key ? null : v))
-  }
-  const dropOnFolder = (folder: string) => (e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDropOn(null)
-    setDraggingFromFolder(false)
-    const fromPath = dragFrom.current
-    dragFrom.current = null
-    if (!fromPath) return
-    const document = documents.find(s => s.path === fromPath)
-    if (!document || (document.folder || '') === folder) return
-    if (folder) setClosedFolders(v => v.filter(f => f !== folder))
-    moveTo(document.name, folder, document.folder || '')
-  }
   const documentItem = (s: DocumentInfo) => {
     return (
       <li
@@ -640,41 +610,6 @@ export function Landing() {
         data-reorder-label={s.title}
         data-reorder-folder={s.folder || ''}
         draggable={false}
-        onDragStart={event => {
-          event.dataTransfer.effectAllowed = 'move'
-          event.dataTransfer.setData('text/plain', s.name)
-          dragFrom.current = s.path
-          setDraggingFromFolder(Boolean(s.folder))
-        }}
-        onDragEnd={() => {
-          dragFrom.current = null
-          setDropOn(null)
-          setDraggingFromFolder(false)
-        }}
-        onDragOver={e => e.preventDefault()}
-        onDrop={event => {
-          const source = documents.find(document => document.path === dragFrom.current)
-          if (source && source.folder !== s.folder) {
-            dropOnFolder(s.folder)(event)
-            return
-          }
-          event.stopPropagation()
-          const fromPath = dragFrom.current
-          dragFrom.current = null
-          if (!fromPath || fromPath === s.path) return
-          const from = documents.findIndex(x => x.path === fromPath)
-          const to = documents.findIndex(x => x.path === s.path)
-          if (from < 0 || to < 0) return
-          const next = [...documents]
-          const [moved] = next.splice(from, 1)
-          next.splice(to, 0, moved)
-          setDocuments(next)
-          fetch('/api/documents/order', {
-            method: 'PUT',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ names: next.map(x => x.name) }),
-          }).catch(() => reload())
-        }}
       >
         <button type="button" className="reorder-handle" draggable={false} aria-label={`Reorder ${s.title}`} aria-describedby="reorder-help" aria-pressed="false">
           <svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.25" /><circle cx="7.5" cy="3" r="1.25" /><circle cx="2.5" cy="8" r="1.25" /><circle cx="7.5" cy="8" r="1.25" /><circle cx="2.5" cy="13" r="1.25" /><circle cx="7.5" cy="13" r="1.25" /></svg>
@@ -812,12 +747,8 @@ export function Landing() {
         )}
         <div className="folder-list">
           <div
-            className={`root-drop${dropOn === '/' ? ' is-drop' : ''}`}
+            className="root-drop"
             data-folder-drop=""
-            onDragEnter={enterFolder('')}
-            onDragOver={allowFolderDrop}
-            onDragLeave={leaveFolder('')}
-            onDrop={dropOnFolder('')}
           >
             {visible.some(s => !s.folder) && (
               <ul className="recent-list folder-documents">
@@ -831,11 +762,7 @@ export function Landing() {
             return (
               <div key={folder} className="folder-block" data-folder-drop={folder}>
                 <div
-                  className={`dir-row dir-folder${dropOn === folder ? ' is-drop' : ''}`}
-                  onDragEnter={enterFolder(folder)}
-                  onDragOver={allowFolderDrop}
-                  onDragLeave={leaveFolder(folder)}
-                  onDrop={dropOnFolder(folder)}
+                  className="dir-row dir-folder"
                 >
                   <button
                     type="button"

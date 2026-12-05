@@ -285,9 +285,6 @@ body {
   text-align: right;
   color: var(--quiet-line);
 }
-.dir-row.is-drop .dir-rule {
-  color: color-mix(in srgb, var(--muted) 70%, var(--bg));
-}
 .folder-documents { margin: 0; padding: 0; }
 
 .file-nav {
@@ -602,7 +599,6 @@ body {
 .folder-documents[data-reorder-instant] > li { transition: none; }
 .folder-documents > li[data-reordering], .folder-documents > li[data-settling] { z-index: 2; background: var(--surface); }
 .folder-documents > li[data-reordering] { transition: none; box-shadow: 0 10px 24px #0003; }
-.folder-documents > li[data-native-reordering] { opacity: 0; }
 .folder-documents > li[data-grabbed] { outline: 1px solid var(--border); }
 [data-folder-drop][data-pointer-drop] { outline: 2px solid var(--ring); outline-offset: 3px; }
 .reorder-handle {
@@ -1335,10 +1331,6 @@ button.document-name-ext {
   padding: 10px 12px;
   border: 1px dashed var(--border);
   color: var(--muted);
-}
-.root-drop.is-drop .root-drop-hint {
-  border-color: var(--input);
-  color: var(--fg);
 }
 
 .manage-folders {
