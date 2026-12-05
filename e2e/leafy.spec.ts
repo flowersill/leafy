@@ -279,11 +279,13 @@ test('delete then restore then empty trash', async ({ page, request }) => {
     if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click()
   }
   await page.locator('li', { hasText: name }).locator('button', { hasText: 'Delete' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Move to trash' }).click()
   await openTrash()
   await expect(page.locator('.trash-list')).toContainText(name)
   await page.locator('.trash-list li', { hasText: name }).locator('button', { hasText: 'Restore' }).click()
   await expect(page.locator('.root-drop .recent-list')).toContainText(name)
   await page.locator('li', { hasText: name }).locator('button', { hasText: 'Delete' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Move to trash' }).click()
   await openTrash()
   await page.locator('.empty-trash').click()
   await expect(page.locator('.trash-warn')).toContainText('forever')
@@ -331,6 +333,58 @@ test('history initially shows ten entries and can reveal older snapshots', async
   await expect(history.locator('.history-list li')).toHaveCount(14)
   await history.getByRole('button', { name: 'Show recent' }).click()
   await expect(history.locator('.history-list li')).toHaveCount(10)
+})
+
+test('document actions require confirmation in the library and document menu', async ({ page, request }) => {
+  const name = `confirm-${Date.now()}`
+  await request.post('/api/documents', { data: { name } })
+  await page.goto('/')
+  const row = page.locator('.recent-list li').filter({ has: page.getByRole('button', { name, exact: true }) })
+  await row.getByRole('button', { name: 'Archive', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Archive document?' })
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(row).toBeVisible()
+  await row.getByRole('button', { name: 'Archive', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Archive', exact: true }).click()
+  await expect(page.locator('.landing-archive')).toBeVisible()
+
+  await request.post('/api/documents', { data: { name: `${name}-doc` } })
+  await page.reload()
+  await page.getByRole('button', { name: `${name}-doc`, exact: true }).click()
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('.command-menu button', { hasText: /^Delete$/ }).click()
+  const deleteDialog = page.getByRole('dialog', { name: 'Move document to trash?' })
+  await expect(deleteDialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(deleteDialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('.command-menu button', { hasText: /^Delete$/ }).click()
+  await deleteDialog.getByRole('button', { name: 'Move to trash' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('.landing-trash')).toBeVisible()
+})
+
+test('history restore requires confirmation', async ({ page, request }) => {
+  const { id } = await openDoc(request, 'Current\n')
+  await page.route(`**/api/docs/${id}/history`, route => route.fulfill({
+    json: [{ file: 'snapshot.md', mtimeMs: 1700000000000, source: 'you' }],
+  }))
+  await page.route(`**/api/docs/${id}/history/snapshot.md`, route => route.fulfill({ json: { text: 'Earlier' } }))
+  let restores = 0
+  await page.route(`**/api/docs/${id}/restore`, route => { restores++; return route.fulfill({ json: {} }) })
+  await page.goto(`/doc/${id}`)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('.command-menu button', { hasText: /^History$/ }).click()
+  await page.keyboard.press('Escape')
+  const history = page.locator('.history-block')
+  await history.locator('.history-list button').click()
+  await history.getByRole('button', { name: 'Restore this version' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
+  expect(restores).toBe(0)
+  await history.getByRole('button', { name: 'Restore this version' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Restore version' }).click()
+  await expect.poll(() => restores).toBe(1)
 })
 
 test('document panel labels follow the lowercase menus setting', async ({ page, request }) => {

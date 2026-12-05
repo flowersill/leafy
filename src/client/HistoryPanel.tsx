@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DocBlock } from './FrontmatterCard'
+import { ConfirmAction } from './ConfirmAction'
 
 interface SnapshotEntry {
   file: string
@@ -12,6 +13,7 @@ export function HistoryPanel({ docId }: { docId: string }) {
   const [selected, setSelected] = useState<SnapshotEntry | null>(null)
   const [preview, setPreview] = useState('')
   const [showAll, setShowAll] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     fetch(`/api/docs/${docId}/history`)
@@ -61,12 +63,19 @@ export function HistoryPanel({ docId }: { docId: string }) {
         {selected && (
           <>
             <pre>{preview}</pre>
-            <button type="button" className="row-action-text" onClick={restore}>
+            <button type="button" className="row-action-text" onClick={() => setConfirming(true)}>
               Restore this version
             </button>
           </>
         )}
       </div>
+      {confirming && <ConfirmAction
+        title="Restore this version?"
+        message="The document will be replaced with the selected history version."
+        confirmLabel="Restore version"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => { setConfirming(false); void restore() }}
+      />}
     </DocBlock>
   )
 }

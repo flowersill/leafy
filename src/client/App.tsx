@@ -38,6 +38,7 @@ import type { DocumentInfo } from '../server/documents'
 import type { FolderDocument } from '../server/documentFiles'
 import { countTags } from '../shared/tags'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
+import { ConfirmAction } from './ConfirmAction'
 
 const chevronRight = 'M9 6l6 6-6 6'
 const chevronDown = 'M6 9l6 6 6-6'
@@ -201,6 +202,7 @@ export function App({ docId }: { docId: string }) {
   const [focusCommentId, setFocusCommentId] = useState<string | null>(null)
   const [docPath, setDocPath] = useState('')
   const [fileError, setFileError] = useState('')
+  const [confirmOp, setConfirmOp] = useState<'archive' | 'delete' | null>(null)
   const [showOutline, setShowOutline] = useState(() => localStorage.getItem(OUTLINE_KEY) === 'on')
   const [showComments, setShowComments] = useState(() => localStorage.getItem(COMMENTS_KEY) !== 'off')
   const [editable, setEditable] = useState(() => localStorage.getItem(EDIT_KEY) !== 'off')
@@ -285,8 +287,8 @@ export function App({ docId }: { docId: string }) {
     { id: 'History', group: 'view', label: 'History', icon: <IconHistory />, trailing: <IconVisibility open={showHistory} />, active: showHistory, stayOpen: true, run: toggleHistory },
     { id: 'outline', group: 'view', label: 'Outline', icon: <IconList />, trailing: <IconVisibility open={showOutline} />, active: showOutline, stayOpen: true, run: toggleOutline },
     { id: 'Frontmatter', group: 'view', label: 'Frontmatter', icon: <IconFrontmatter />, trailing: <IconVisibility open={showFrontmatter} />, active: showFrontmatter, stayOpen: true, run: toggleFrontmatter },
-    { id: 'Archive', group: 'actions', label: 'Archive', icon: <IconArchive />, run: () => goFileOp('archive') },
-    { id: 'Delete', group: 'actions', label: 'Delete', icon: <IconTrash />, run: () => goFileOp('delete') },
+    { id: 'Archive', group: 'actions', label: 'Archive', icon: <IconArchive />, run: () => setConfirmOp('archive') },
+    { id: 'Delete', group: 'actions', label: 'Delete', icon: <IconTrash />, run: () => setConfirmOp('delete') },
   ]
 
   const hasComments = comments.length > 0 || pendingAnchor !== null
@@ -298,6 +300,13 @@ export function App({ docId }: { docId: string }) {
         items={items}
         onToggleAppearance={() => putScheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')}
       />
+      {confirmOp && <ConfirmAction
+        title={confirmOp === 'archive' ? 'Archive document?' : 'Move document to trash?'}
+        message={`${documentNameFromPath(docPath)}.md will be moved to ${confirmOp === 'archive' ? 'Archive' : 'Trash'}. You can restore it later.`}
+        confirmLabel={confirmOp === 'archive' ? 'Archive' : 'Move to trash'}
+        onCancel={() => setConfirmOp(null)}
+        onConfirm={() => { const op = confirmOp; setConfirmOp(null); void goFileOp(op) }}
+      />}
       <div className="doc-tools-left">
         <IconButton
           label={editable ? 'View only' : 'Edit'}
@@ -400,6 +409,7 @@ export function Landing() {
   const [name, setName] = useState('')
   const [showOnboarding, setShowOnboarding] = useState(() => localStorage.getItem(ONBOARD_KEY) !== 'off')
   const [error, setError] = useState('')
+  const [confirmOp, setConfirmOp] = useState<{ document: DocumentInfo; op: 'archive' | 'delete' } | null>(null)
   const [formError, setFormError] = useState('')
   const { putScheme } = useTheme()
   const dragFrom = useRef<string | null>(null)
@@ -723,11 +733,11 @@ export function Landing() {
             </button>
           )}
         </div>
-        <button type="button" draggable={false} className="row-action" aria-label="Archive" onClick={() => act(s.name, 'archive', { folder: s.folder })}>
+        <button type="button" draggable={false} className="row-action" aria-label="Archive" onClick={() => setConfirmOp({ document: s, op: 'archive' })}>
           <IconArchive />
           <span className="visually-hidden">Archive</span>
         </button>
-        <button type="button" draggable={false} className="row-action" aria-label="Delete" onClick={() => act(s.name, 'delete', { folder: s.folder })}>
+        <button type="button" draggable={false} className="row-action" aria-label="Delete" onClick={() => setConfirmOp({ document: s, op: 'delete' })}>
           <IconTrash />
           <span className="visually-hidden">Delete</span>
         </button>
@@ -741,6 +751,17 @@ export function Landing() {
         onFoldersChange={reload}
         onToggleAppearance={() => putScheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')}
       />
+      {confirmOp && <ConfirmAction
+        title={confirmOp.op === 'archive' ? 'Archive document?' : 'Move document to trash?'}
+        message={`${confirmOp.document.name} will be moved to ${confirmOp.op === 'archive' ? 'Archive' : 'Trash'}. You can restore it later.`}
+        confirmLabel={confirmOp.op === 'archive' ? 'Archive' : 'Move to trash'}
+        onCancel={() => setConfirmOp(null)}
+        onConfirm={() => {
+          const { document, op } = confirmOp
+          setConfirmOp(null)
+          void act(document.name, op, { folder: document.folder })
+        }}
+      />}
       <div className="landing">
         <span id="reorder-help" className="visually-hidden">Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel. Drag the file row to move it between folders.</span>
         <div ref={reorderStatus} className="visually-hidden" aria-live="polite" />

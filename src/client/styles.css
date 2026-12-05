@@ -1544,6 +1544,27 @@ input:focus-visible, textarea:focus-visible { border-color: var(--ring); }
   font: var(--size-md)/1.5 var(--font-ui);
 }
 .settings::backdrop { background: var(--overlay); }
+.confirm-action {
+  box-sizing: border-box;
+  width: min(26rem, calc(100% - 24px));
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font: var(--size-md)/1.5 var(--font-ui);
+}
+.confirm-action::backdrop { background: var(--overlay); }
+.confirm-action h2 { margin: 0; font-size: inherit; }
+.confirm-action-buttons { display: flex; justify-content: flex-end; gap: var(--space-xs); }
+.confirm-action-buttons button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--input);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .settings-body { padding: var(--space-md); }
 .settings header {
   display: flex;
