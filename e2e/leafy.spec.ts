@@ -760,6 +760,8 @@ test('keyboard reorders documents and announces the result', async ({ page, requ
   await expect(handle).toHaveAttribute('aria-pressed', 'false')
   await expect(page.locator('[aria-live="polite"]')).toContainText(`Dropped ${prefix}-one`)
   await page.reload()
+  await expect(page.locator('.root-drop').getByRole('button', { name: `${prefix}-one`, exact: true })).toBeVisible()
+  await expect(page.locator('.root-drop').getByRole('button', { name: `${prefix}-two`, exact: true })).toBeVisible()
   const order = await page.locator('.root-drop .document-title').allTextContents()
   expect(order.indexOf(`${prefix}-one`)).toBeGreaterThan(order.indexOf(`${prefix}-two`))
 })

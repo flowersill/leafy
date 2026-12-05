@@ -100,6 +100,12 @@
   --destructive: var(--danger);
   --on-action: var(--accent-fg);
   --radius: 0px;
+  --space-xxs: .375rem;
+  --space-xs: .5rem;
+  --space-sm: .875rem;
+  --space-md: 1.5rem;
+  --space-xl: 4.25rem;
+  --space-2xl: 7.25rem;
 }
 
 html, body, #root { margin: 0; height: 100%; }
@@ -300,8 +306,8 @@ body {
 
 .doc-header {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  top: var(--space-md);
+  right: var(--space-md);
   z-index: 5;
 }
 .doc-tools-left {
@@ -483,7 +489,7 @@ body {
 .editor-host table { border-collapse: collapse; width: 100%; }
 .editor-host th, .editor-host td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
 .editor-host a {
-  color: var(--accent);
+  color: var(--ring);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
@@ -522,16 +528,16 @@ body {
 .landing {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: 12vh 24px 20vh;
+  padding: var(--space-xl) var(--space-md) var(--space-2xl);
   font-size: max(16px, var(--size-md));
 }
 #root:has(.landing) .theme-toggle { color: var(--muted); }
 .onboarding {
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-md);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-sm);
   overflow-wrap: anywhere;
 }
 .onboarding-dismiss {
@@ -695,8 +701,8 @@ body {
 .new-document {
   display: flex;
   align-items: center;
-  gap: 0.4em;
-  margin: 0 0 24px;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-md);
 }
 .new-document .document-name {
   flex: 1;
@@ -911,7 +917,7 @@ body {
 .command-menu {
   position: absolute; top: calc(100% + 8px); right: 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: 0;
-  min-width: 12rem; padding: 4px; z-index: 41;
+  min-width: 12rem; padding: var(--space-xs); z-index: 41;
   transform-origin: top right;
 }
 .command-menu.is-opening {
@@ -955,7 +961,6 @@ body {
   color: var(--fg);
   background: var(--subtle);
 }
-.command-menu button:hover { background: var(--bg); color: var(--fg); }
 .command-menu-prompt {
   display: flex;
   align-items: center;
@@ -989,10 +994,6 @@ body {
     bottom: max(0.65rem, env(safe-area-inset-bottom));
     left: max(0.35rem, env(safe-area-inset-left));
   }
-  .doc-header {
-    top: max(0.5rem, env(safe-area-inset-top));
-    right: max(0.35rem, env(safe-area-inset-right));
-  }
   .comments-toggle {
     top: max(var(--space-xs), env(safe-area-inset-top));
     right: calc(max(var(--space-xxs), env(safe-area-inset-right)) + 48px);
@@ -1013,9 +1014,6 @@ body {
   .comments-resize { display: none; }
   .doc-column {
     padding: max(4.25rem, calc(env(safe-area-inset-top) + 3.25rem)) 16px max(8rem, calc(env(safe-area-inset-bottom) + 7rem));
-  }
-  .landing {
-    padding: 10vh 16px 20vh;
   }
   .command-menu {
     right: 0;
@@ -1344,14 +1342,14 @@ button.document-name-ext {
   font: max(16px, var(--size-md))/1.5 var(--font-ui);
 }
 .manage-folders::backdrop { background: var(--overlay); }
-.manage-folders-body { padding: 16px; }
+.manage-folders-body { padding: var(--space-md); }
 .manage-folders header,
 .folder-fields,
 .folder-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 .manage-folders header { justify-content: space-between; }
 .manage-folders h2 { margin: 0; font-size: inherit; font-weight: 600; }
@@ -1379,29 +1377,12 @@ button.document-name-ext {
   cursor: pointer;
 }
 .manage-folders button:disabled { opacity: 0.55; cursor: default; }
-.manage-folders :is(button, input):focus-visible { outline: 2px solid var(--accent); }
-
-:root {
-  --space-xxs: .375rem;
-  --space-xs: .5rem;
-  --space-sm: .875rem;
-  --space-md: 1.5rem;
-  --space-lg: 2.5rem;
-  --space-xl: 4.25rem;
-  --space-2xl: 7.25rem;
-  --space-3xl: 12.25rem;
-}
-:where(button, input, textarea, select, a, [contenteditable]):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-:where(input, textarea):focus-visible { border-color: var(--ring); }
 .new-document .tag-add {
-  background: var(--surface);
+  background: transparent;
   color: var(--fg);
+  border: 0;
   border-radius: 4px;
 }
-.manage-folders::backdrop { background: var(--overlay); }
 .manage-folders button, .trash-warn-actions button {
   border: 1px solid var(--input);
   border-radius: 4px;
@@ -1417,22 +1398,6 @@ button.document-name-ext {
 .trash-warn-actions .trash-warn-confirm:focus-visible,
 .manage-folders .trash-warn button:last-child:focus-visible { outline-color: var(--danger-text); }
 .manage-folders .trash-warn-actions { justify-content: flex-end; }
-.manage-folders-body { padding: var(--space-md); }
-.manage-folders header, .folder-fields, .folder-actions { gap: var(--space-xs); }
-.editor-host a { color: var(--ring); text-decoration-thickness: 1px; }
-.command-menu button:hover, .command-menu button.is-active { background: var(--subtle); color: var(--subtle-fg); }
-.new-document .tag-add {
-  background: transparent;
-  color: var(--fg);
-  border: 0;
-}
-
-.doc-header { top: var(--space-md); right: var(--space-md); }
-.landing { padding: var(--space-xl) var(--space-md) var(--space-2xl); }
-.onboarding { gap: var(--space-sm); margin-bottom: var(--space-md); }
-.new-document { gap: var(--space-xs); margin-bottom: var(--space-md); }
-.command-menu { padding: var(--space-xs); }
-.manage-folders-body { padding: var(--space-md); }
 .history-block, .comments-rail, .comment-form, .comment-list li, .trash-warn, .manage-folders, .command-menu {
   border: 1px solid var(--border);
   border-radius: 0;
