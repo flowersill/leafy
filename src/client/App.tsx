@@ -6,30 +6,23 @@ import { FilenameInput } from './FilenameInput'
 import { Sidebar } from './Sidebar'
 import { HistoryPanel } from './HistoryPanel'
 import { CommentsRail } from './CommentsRail'
-import { CommandMenu, type CommandItem } from './CommandMenu'
+import type { CommandItem } from './CommandMenu'
 import { IconButton } from './IconButton'
-import { ManageFolders } from './ManageFolders'
-import { Settings } from './Settings'
+import { Chrome, ToggleIcon } from './Chrome'
 import { useFileReorder } from './useFileReorder'
 import { useTheme } from './useTheme'
-import { MorphIcon, type IconInput } from 'morphicons/react'
+import { MorphIcon } from 'morphicons/react'
 import {
   IconArchive,
   IconComment,
-  IconFolder,
   IconFrontmatter,
   IconHistory,
   IconHome,
   IconList,
-  IconSettings,
   IconVisibility,
   IconPlus,
   IconTrash,
-  closeIcon,
   lockIcon,
-  menuIcon,
-  moonIcon,
-  sunIcon,
   unlockIcon,
   chevronRight,
   chevronDown,
@@ -42,150 +35,12 @@ import { countTags } from '../shared/tags'
 import { fileStem } from '../shared/fileDisplay'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
 import { ConfirmAction } from './ConfirmAction'
+import { createDocumentByName, openAndGo, postDocumentOp } from './documentActions'
 
 const OUTLINE_KEY = 'leafy.outline'
 const ONBOARD_KEY = 'leafy.onboarding'
 const COMMENTS_KEY = 'leafy.comments'
 const EDIT_KEY = 'leafy.edit'
-const openAndGo = async (path: string, newTab = false) => {
-  // Open synchronously so browsers don't block the tab while the API request runs.
-  const tab = newTab ? window.open('about:blank', '_blank') : null
-  if (newTab && !tab) {
-    alert('leafy: could not open a new tab')
-    return
-  }
-  if (tab) tab.opener = null
-  try {
-    const r = await fetch('/api/open', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ path }),
-    })
-    const body = await r.json()
-    if (!r.ok) throw new Error(body.error || r.statusText)
-    if (tab) tab.location.href = `/doc/${body.id}`
-    else location.href = `/doc/${body.id}`
-  } catch (error) {
-    tab?.close()
-    alert(`leafy: ${error instanceof Error ? error.message : 'could not open document'}`)
-  }
-}
-
-const createDocumentByName = async (name: string) => {
-  const r = await fetch('/api/documents', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ name }),
-  })
-  const body = await r.json()
-  if (r.ok) location.href = `/doc/${body.id}`
-  else throw new Error(body.error)
-}
-
-const postDocumentOp = async (
-  name: string,
-  op: 'archive' | 'unarchive' | 'delete' | 'restore',
-  target?: { folder?: string; path?: string },
-) => {
-  const n = name.replace(/\.md$/i, '')
-  const query = new URLSearchParams()
-  if (target?.folder !== undefined) query.set('folder', target.folder)
-  if (target?.path) query.set('path', target.path)
-  const qs = query.toString()
-  const r = await fetch(`/api/documents/${encodeURIComponent(n)}/${op}${qs ? `?${qs}` : ''}`, { method: 'POST', cache: 'no-store' })
-  const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body.error || r.statusText)
-}
-
-function useMenuOpen() {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setOpen(v => !v)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-  return [open, setOpen] as const
-}
-
-function useResolvedDark() {
-  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
-  useEffect(() => {
-    const el = document.documentElement
-    const sync = () => setDark(el.dataset.theme === 'dark')
-    sync()
-    const obs = new MutationObserver(sync)
-    obs.observe(el, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
-
-function ToggleIcon({ icon, strokeWidth = 1.75 }: { icon: IconInput; strokeWidth?: number }) {
-  return <MorphIcon className="icon" icon={icon} color="currentColor" strokeWidth={strokeWidth} />
-}
-
-function Chrome({
-  items,
-  onToggleAppearance,
-  onFoldersChange,
-}: {
-  items: CommandItem[]
-  onToggleAppearance: () => void
-  onFoldersChange?: () => void
-}) {
-  const [open, setOpen] = useMenuOpen()
-  const [managingFolders, setManagingFolders] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
-  const header = useRef<HTMLElement>(null)
-  const dark = useResolvedDark()
-  const folderItem: CommandItem = {
-    id: 'folders',
-    group: 'nav',
-    label: 'Manage folders',
-    icon: <IconFolder />,
-    run: () => setManagingFolders(true),
-  }
-  const settingsItem: CommandItem = {
-    id: 'settings',
-    group: 'nav',
-    label: 'Settings',
-    icon: <IconSettings />,
-    run: () => setShowSettings(true),
-  }
-  const lastNav = items.reduce((end, item, index) => (item.group === 'nav' ? index + 1 : end), 0)
-  const menuItems = [...items.slice(0, lastNav), folderItem, settingsItem, ...items.slice(lastNav)]
-  return (
-    <>
-      <div className="chrome-bar chrome-bar-top" aria-hidden="true" />
-      <div className="chrome-bar chrome-bar-bottom" aria-hidden="true" />
-      <header className="doc-header" ref={header}>
-        <IconButton label="Menu" className={`menu-toggle${open ? ' is-active' : ''}`} expanded={open} onClick={() => setOpen(v => !v)}>
-          <ToggleIcon icon={open ? closeIcon : menuIcon} />
-        </IconButton>
-        <CommandMenu open={open && !managingFolders && !showSettings} onClose={() => setOpen(false)} items={menuItems} />
-      </header>
-      {managingFolders && <ManageFolders onChange={onFoldersChange} onClose={() => {
-        setManagingFolders(false)
-        setOpen(false)
-        requestAnimationFrame(() => header.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus())
-      }} />}
-      {showSettings && <Settings onClose={() => {
-        setShowSettings(false)
-        setOpen(false)
-        requestAnimationFrame(() => header.current?.querySelector<HTMLButtonElement>('.menu-toggle')?.focus())
-      }} />}
-      <IconButton label="Switch appearance" className="theme-toggle" onClick={onToggleAppearance}>
-        <ToggleIcon icon={dark ? moonIcon : sunIcon} strokeWidth={2} />
-      </IconButton>
-    </>
-  )
-}
-
 export function App({ docId }: { docId: string }) {
   const [status, setStatus] = useState<SyncStatus>('connecting')
   const [frontmatter, setFrontmatter] = useState<string | null>(null)
