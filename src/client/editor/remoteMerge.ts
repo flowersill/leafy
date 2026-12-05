@@ -12,7 +12,6 @@ const dmp = new DiffMatchPatch()
 export function applyRemotePatch(
   editor: Editor,
   patchText: string,
-  fullText: string,
 ): { failures: number; changed: boolean } {
   const localMd = getMarkdown(editor)
   const patches = dmp.patch_fromText(patchText)
@@ -23,7 +22,7 @@ export function applyRemotePatch(
   // Parse the merged markdown in a scratch editor, then rehydrate the result
   // into the live editor's schema: each Editor has its own Schema instance,
   // and ProseMirror node comparison/splicing requires type identity.
-  const scratch = createEditor(null, { onUpdate: () => {} })
+  const scratch = createEditor(null)
   setMarkdown(scratch, merged)
   const newDoc = PMNode.fromJSON(editor.schema, scratch.state.doc.toJSON())
   scratch.destroy()

@@ -21,17 +21,14 @@ import { DropdownMenuContent } from "../ui/dropdown-content";
 import { DropdownMenuItem } from "../ui/dropdown-item";
 import { DropdownMenu } from "../ui/dropdown-menu";
 import { DropdownMenuSeparator } from "../ui/dropdown-separator";
+import { prefersReducedMotion } from "../../motion";
 
 interface TableColumnLayout {
   center: number;
-  left: number;
-  width: number;
 }
 
 interface TableRowLayout {
   center: number;
-  height: number;
-  top: number;
 }
 
 interface TableRect {
@@ -282,7 +279,7 @@ export const TableHoverOverlay = ({
         setHoveredCol(null);
         setHoveredRow(null);
       };
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = prefersReducedMotion();
       if (menuWasOpen && !reduce) {
         hideTimer.current = setTimeout(finish, 150);
       } else {
@@ -323,16 +320,12 @@ export const TableHoverOverlay = ({
       const r = cell.getBoundingClientRect();
       return {
         center: r.left + r.width / 2 - aRect.left,
-        left: r.left - aRect.left,
-        width: r.width,
       };
     });
     const nextRows = rowElements.map((rowEl) => {
       const r = rowEl.getBoundingClientRect();
       return {
         center: r.top + r.height / 2 - aRect.top,
-        height: r.height,
-        top: r.top - aRect.top,
       };
     });
 

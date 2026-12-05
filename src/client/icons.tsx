@@ -18,12 +18,6 @@ function Svg({ children }: { children: ReactNode }) {
   )
 }
 
-export const IconMenu = () => (
-  <Svg>
-    <path d="M4 7h16M4 12h16M4 17h16" {...stroke} />
-  </Svg>
-)
-
 export const IconArchive = () => (
   <Svg>
     <path d="M3 7h18v3H3zM5 10v9h14v-9M9 14h6" {...stroke} />
@@ -33,12 +27,6 @@ export const IconArchive = () => (
 export const IconTrash = () => (
   <Svg>
     <path d="M4 7h16M9 7V5h6v2M6 7l1 12h10l1-12" {...stroke} />
-  </Svg>
-)
-
-export const IconHome = () => (
-  <Svg>
-    <path d="M4 11l8-7 8 7M6 10.5V20h12v-9.5" {...stroke} />
   </Svg>
 )
 
@@ -106,21 +94,10 @@ export const IconComment = () => (
   </Svg>
 )
 
-export const IconRestore = () => (
-  <Svg>
-    <path d="M8 11l-4 4 4 4M4 15h11a5 5 0 000-10H8" {...stroke} />
-  </Svg>
-)
-
-export const IconLock = () => (
-  <Svg>
-    <rect x="6" y="11" width="12" height="10" rx="1.5" {...stroke} />
-    <path d="M8 11V8a4 4 0 018 0v3" {...stroke} />
-  </Svg>
-)
-
 export const menuIcon = 'M4 7h16M4 12h16M4 17h16'
 export const closeIcon = 'M6 6l12 12M18 6L6 18'
+export const chevronRight = 'M9 6l6 6-6 6'
+export const chevronDown = 'M6 9l6 6 6-6'
 
 export const lockIcon: IconNode = [
   ['rect', { x: 6, y: 11, width: 12, height: 10, rx: 1.5 }],

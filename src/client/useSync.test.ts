@@ -27,7 +27,7 @@ class FakeSocket {
 }
 
 const setup = () => {
-  const editor = createEditor(null, { onUpdate: () => {} })
+  const editor = createEditor(null)
   const sockets: FakeSocket[] = []
   const statuses: string[] = []
   const fms: (string | null)[] = []

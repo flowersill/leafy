@@ -2,12 +2,12 @@ import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useFloating } from "./use-floating";
+import { prefersReducedMotion } from "../../motion";
 
 export type DropdownMenuSide = "bottom" | "right";
 
 export interface DropdownMenuProps {
   children: React.ReactNode;
-  className?: string;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
   side?: DropdownMenuSide;
@@ -27,7 +27,7 @@ const DropdownMenu = ({
   presentRef.current = present;
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     if (open) {
       setPresent(true);
       setPhase(reduce ? "idle" : "in");

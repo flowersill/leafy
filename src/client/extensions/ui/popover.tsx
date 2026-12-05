@@ -10,7 +10,6 @@ export type PopoverSide = FloatingSide;
 export interface PopoverProps {
   align?: PopoverAlign;
   children: React.ReactNode;
-  className?: string;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
   side?: PopoverSide;

@@ -48,6 +48,9 @@ npm-debug.log*
 .letta/
 .cursor/
 
+# local working notes
+TODO.md
+
 # agent scratch
 .superpowers/
 docs/superpowers/

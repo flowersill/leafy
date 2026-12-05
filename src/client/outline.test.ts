@@ -2,7 +2,7 @@ import { createEditor, setMarkdown } from './editor/markdown'
 import { extractOutline } from './outline'
 
 it('extracts headings with levels and ascending positions', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, '# A\n\npara\n\n## B\n\nmore')
   const outline = extractOutline(ed)
   expect(outline).toHaveLength(2)

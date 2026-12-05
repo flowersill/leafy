@@ -17,22 +17,24 @@ const cssColor = (c: ThemeColors) => {
   el.style.setProperty('--fg', c.text)
   el.style.setProperty('--surface-fg', c.text)
   el.style.setProperty('--muted', c.textMuted)
+  el.style.setProperty('--text-subtle', c.textSubtle)
   el.style.setProperty('--border', c.outlineSubtle)
   el.style.setProperty('--input', c.outline)
   el.style.setProperty('--accent', c.action)
-  el.style.setProperty('--accent-fg', c.text)
+  el.style.setProperty('--primary', c.primary)
+  el.style.setProperty('--accent-fg', '#fafafa')
   el.style.setProperty('--subtle', c.outlineSubtle)
   el.style.setProperty('--subtle-fg', c.text)
-  el.style.setProperty('--danger', c.error)
+  el.style.setProperty('--danger', '#ea7189')
   el.style.setProperty('--danger-text', c.error)
-  el.style.setProperty('--ring', c.background.toLowerCase() === '#f1f1f1' ? '#526a71' : c.primary)
+  el.style.setProperty('--ring', c.action)
   el.style.setProperty('--surface', c.surface)
   el.style.setProperty('--success', c.success)
   el.style.setProperty('--warning', c.warning)
   el.style.setProperty('--info', c.info)
 }
 
-export function resolvedScheme(theme: Theme): 'light' | 'dark' {
+function resolvedScheme(theme: Theme): 'light' | 'dark' {
   if (theme.scheme === 'light' || theme.scheme === 'dark') return theme.scheme
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }

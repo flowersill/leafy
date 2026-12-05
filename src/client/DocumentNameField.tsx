@@ -1,6 +1,6 @@
 import { forwardRef, type KeyboardEvent } from 'react'
 
-export const DOCUMENT_PLACEHOLDER = 'create-new-doc'
+const DOCUMENT_PLACEHOLDER = 'create-new-doc'
 
 export function documentFileName(stem: string) {
   const n = stem.trim().replace(/\.md$/i, '')

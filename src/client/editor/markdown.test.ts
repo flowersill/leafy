@@ -24,7 +24,7 @@ const CORPUS = [
 ]
 
 it('round-trips a markdown corpus stably', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   for (const md of CORPUS) {
     setMarkdown(ed, md)
     const once = getMarkdown(ed)
@@ -35,7 +35,7 @@ it('round-trips a markdown corpus stably', () => {
 })
 
 it('preserves heading + paragraph structure', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, '# H\n\npara')
   expect(getMarkdown(ed)).toContain('# H')
   expect(getMarkdown(ed)).toContain('para')
@@ -43,7 +43,7 @@ it('preserves heading + paragraph structure', () => {
 })
 
 it('round-trips markdown task checkboxes', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, '- [ ] open\n- [x] done')
   const md = getMarkdown(ed)
   expect(md).toMatch(/\[ \]\s+open/)
@@ -52,7 +52,7 @@ it('round-trips markdown task checkboxes', () => {
 })
 
 it('turns typed "- [ ] " into a checkbox, not a bullet', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   typeChars(ed, '- [ ] open')
   const md = getMarkdown(ed)
   expect(md).toMatch(/\[ \]\s+open/)
@@ -61,14 +61,14 @@ it('turns typed "- [ ] " into a checkbox, not a bullet', () => {
 })
 
 it('turns typed "[ ] " into a checkbox', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   typeChars(ed, '[ ] open')
   expect(getMarkdown(ed)).toMatch(/\[ \]\s+open/)
   ed.destroy()
 })
 
 it('keeps a writable paragraph after a terminal table without serializing extra blank lines', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   const table = '| Name | Count |\n| --- | --- |\n| Pens | 3 |\n'
   let markdown = table
   for (let i = 0; i < 3; i++) {
@@ -83,7 +83,7 @@ it('keeps a writable paragraph after a terminal table without serializing extra 
 })
 
 it('provides a paragraph between adjacent tables with one blank line on disk', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   const table = '| Name | Count |\n| --- | --- |\n| Pens | 3 |\n'
   const markdown = table + '\n' + table
   setMarkdown(ed, markdown)

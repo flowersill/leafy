@@ -10,9 +10,10 @@ import { createSyncController, type SyncStatus } from './useSync'
 import { wsUrl } from '../shared/wsUrl'
 import type { Theme } from '../shared/theme'
 import type { Comment } from '../server/comments'
-import { IconComment } from './icons'
+import { chevronRight, IconClose, IconComment } from './icons'
 import { LinkPreview } from './LinkPreview'
 import { LinkControl } from './LinkControl'
+import { prefersReducedMotion } from './motion'
 
 export interface EditorHandle {
   editor: Editor
@@ -25,12 +26,7 @@ interface Bubble {
   text: string
 }
 
-const chevronRight = 'M9 6l6 6-6 6'
 const chevronLeft = 'M15 6l-6 6 6 6'
-
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 function EditorToolbar({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(true)
@@ -54,16 +50,6 @@ function EditorToolbar({ editor }: { editor: Editor }) {
 
   return (
     <div className="editor-tools">
-      <button
-        type="button"
-        className="editor-tools-toggle"
-        aria-expanded={open}
-        aria-label={open ? 'Collapse toolbar' : 'Expand toolbar'}
-        onMouseDown={e => e.preventDefault()}
-        onClick={toggle}
-      >
-        <MorphIcon className="icon" icon={open ? chevronRight : chevronLeft} color="currentColor" strokeWidth={1.75} />
-      </button>
       {shown && (
         <div
           className={`editor-tools-slide${phase === 'in' ? ' is-in' : phase === 'out' ? ' is-out' : ''}`}
@@ -77,6 +63,15 @@ function EditorToolbar({ editor }: { editor: Editor }) {
             if (phase === 'in') setPhase('idle')
           }}
         >
+          <button
+            type="button"
+            className="editor-tools-toggle"
+            aria-label="Collapse toolbar"
+            onMouseDown={e => e.preventDefault()}
+            onClick={toggle}
+          >
+            <IconClose />
+          </button>
           <RichTextEditor editor={editor} variant="subtle" className="editor-toolbar" labels={{ h1ControlLabel: 'Heading' }}>
             <RichTextEditor.Toolbar>
               <RichTextEditor.ControlsGroup>
@@ -93,6 +88,16 @@ function EditorToolbar({ editor }: { editor: Editor }) {
           </RichTextEditor>
         </div>
       )}
+      <button
+        type="button"
+        className="editor-tools-toggle editor-tools-chevron"
+        aria-expanded={open}
+        aria-label={open ? 'Toolbar expanded' : 'Expand toolbar'}
+        onMouseDown={e => e.preventDefault()}
+        onClick={toggle}
+      >
+        <MorphIcon className="icon" icon={open ? chevronRight : chevronLeft} color="currentColor" strokeWidth={1.75} />
+      </button>
     </div>
   )
 }
@@ -114,6 +119,7 @@ function MarkControls({ editor }: { editor: Editor }) {
 
 export function EditorView({
   docId,
+  editable,
   comments,
   pendingAnchor,
   onReady,
@@ -126,6 +132,7 @@ export function EditorView({
   onPath,
 }: {
   docId: string
+  editable: boolean
   comments: Comment[]
   pendingAnchor: string | null
   onReady: (h: EditorHandle) => void
@@ -173,7 +180,7 @@ export function EditorView({
   }, [bubble])
 
   useEffect(() => {
-    const editor = createEditor(host.current!, { onUpdate: () => {} })
+    const editor = createEditor(host.current!)
     editorRef.current = editor
     setEditor(editor)
     const ctl = createSyncController({
@@ -247,7 +254,7 @@ export function EditorView({
             if (bubblePhase === 'in') setBubblePhase('idle')
           }}
         >
-          <MarkControls editor={editor} />
+          {editable && <MarkControls editor={editor} />}
           <button
             type="button"
             className="comment-bubble"
@@ -285,10 +292,10 @@ export function EditorView({
               }
             }}
           />
-          {editor && <TableHoverOverlay editor={editor} />}
+          {editor && editable && <TableHoverOverlay editor={editor} />}
           {editor && <LinkPreview editor={editor} />}
         </div>
-        {editor && <EditorToolbar editor={editor} />}
+        {editor && editable && <EditorToolbar editor={editor} />}
       </div>
     </>
   )

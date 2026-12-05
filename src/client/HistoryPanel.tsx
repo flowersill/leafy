@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { DocBlock } from './FrontmatterCard'
+import { DocBlock } from './DocBlock'
+import { ConfirmAction } from './ConfirmAction'
 
 interface SnapshotEntry {
   file: string
@@ -11,6 +12,8 @@ export function HistoryPanel({ docId }: { docId: string }) {
   const [list, setList] = useState<SnapshotEntry[]>([])
   const [selected, setSelected] = useState<SnapshotEntry | null>(null)
   const [preview, setPreview] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     fetch(`/api/docs/${docId}/history`)
@@ -38,8 +41,8 @@ export function HistoryPanel({ docId }: { docId: string }) {
     <DocBlock label="History" className="history-block">
       <div className="history-body">
         {list.length === 0 && <p className="rail-empty">No snapshots yet. They appear as you and the agent edit.</p>}
-        <ul>
-          {list.map(e => (
+        <ul className="history-list">
+          {(showAll ? list : list.slice(0, 10)).map(e => (
             <li key={e.file}>
               <button
                 type="button"
@@ -52,15 +55,27 @@ export function HistoryPanel({ docId }: { docId: string }) {
             </li>
           ))}
         </ul>
+        {list.length > 10 && (
+          <button type="button" className="row-action-text" onClick={() => setShowAll(value => !value)}>
+            {showAll ? 'Show recent' : `Show all ${list.length}`}
+          </button>
+        )}
         {selected && (
           <>
             <pre>{preview}</pre>
-            <button type="button" className="row-action-text" onClick={restore}>
+            <button type="button" className="row-action-text" onClick={() => setConfirming(true)}>
               Restore this version
             </button>
           </>
         )}
       </div>
+      {confirming && <ConfirmAction
+        title="Restore this version?"
+        message="The document will be replaced with the selected history version."
+        confirmLabel="Restore version"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => { setConfirming(false); void restore() }}
+      />}
     </DocBlock>
   )
 }

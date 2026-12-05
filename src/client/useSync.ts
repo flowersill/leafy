@@ -8,7 +8,7 @@ import { applyRemotePatch } from './editor/remoteMerge'
 
 export type SyncStatus = 'connecting' | 'synced' | 'saving' | 'offline' | 'file-missing' | 'conflict'
 
-export interface WebSocketLike {
+interface WebSocketLike {
   send(d: string): void
   close(): void
   onopen: (() => void) | null
@@ -16,7 +16,7 @@ export interface WebSocketLike {
   onclose: (() => void) | null
 }
 
-export interface SyncOpts {
+interface SyncOpts {
   editor: Editor
   makeSocket: () => WebSocketLike
   onStatus: (s: SyncStatus) => void
@@ -70,7 +70,7 @@ export function createSyncController(opts: SyncOpts) {
     const localBody = getMarkdown(opts.editor)
     if (mergedBody !== localBody) {
       const bodyPatch = dmp.patch_toText(dmp.patch_make(localBody, mergedBody))
-      const r = applyRemotePatch(opts.editor, bodyPatch, mergedBody)
+      const r = applyRemotePatch(opts.editor, bodyPatch)
       failures += r.failures
     }
     lastKnownFullText = incomingFullText

@@ -7,7 +7,7 @@ import {
 } from './commentHighlight'
 
 it('clicking highlighted text reports that comment id', () => {
-  const ed = createEditor(null, { onUpdate: () => {} })
+  const ed = createEditor(null)
   setMarkdown(ed, 'hello world')
   paintCommentHighlights(ed, [{ id: 'c1', resolved: false, anchorText: 'hello' }])
   const hit = findInDoc(ed, 'hello')

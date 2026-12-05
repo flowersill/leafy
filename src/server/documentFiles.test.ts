@@ -39,7 +39,6 @@ it('archives, unarchives, deletes, restores, and empties trash', async () => {
 })
 
 it('reads tags from folder files', async () => {
-  const dir = documentDir()
   mkdirSync(archiveDir(), { recursive: true })
   writeFileSync(join(archiveDir(), 'tagged.md'), '---\ntags: [old]\n---\n\n# Old\n')
   const list = await listDocumentFolder(archiveDir())

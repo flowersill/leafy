@@ -23,7 +23,6 @@ export function useFileReorder(
       folderTarget?: HTMLElement | null
     }
     let drag: Drag | null = null
-    let nativeDrag: Drag | null = null
     let keyboard: { row: HTMLElement; from: number; to: number; rows: HTMLElement[] } | null = null
     let timer = 0
     let suppressClick = false
@@ -110,70 +109,6 @@ export function useFileReorder(
       }
       if (reduced.matches) commit()
       else timer = window.setTimeout(commit, 250)
-    }
-    // Native row dragging is retained for moving files between folders. Show
-    // the same gap preview when that drag stays within its original list.
-    const nativeStart = (event: DragEvent) => {
-      const row = (event.target as Element).closest<HTMLElement>('li[data-reorder-id]')
-      if (!row) return
-      const rows = rowsOf(row)
-      if (rows.length < 2) return
-      const from = rows.indexOf(row)
-      nativeDrag = {
-        pointer: -1, handle: row.querySelector<HTMLButtonElement>('.reorder-handle')!,
-        row, rows, from, to: from, x: 0, y: 0,
-        pitch: rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top,
-        started: false,
-      }
-    }
-    const clearNativePreview = (d: Drag) => {
-      d.row.parentElement?.removeAttribute('data-reordering')
-      d.row.removeAttribute('data-native-reordering')
-      reset(d.rows)
-      d.started = false
-    }
-    const nativeOver = (event: DragEvent) => {
-      const d = nativeDrag
-      if (!d) return
-      const list = d.row.parentElement
-      if (!list || !(event.target as Element).closest('.folder-documents')?.isSameNode(list)) {
-        if (d.started) clearNativePreview(d)
-        return
-      }
-      event.preventDefault()
-      // The list itself is stationary even while its children are translated.
-      const top = list.getBoundingClientRect().top
-      const height = d.row.offsetHeight
-      const to = Math.max(0, Math.min(d.rows.length - 1, Math.round((event.clientY - top - height / 2) / d.pitch)))
-      if (!d.started) {
-        d.started = true
-        d.row.dataset.nativeReordering = ''
-      }
-      if (to !== d.to || !list.hasAttribute('data-reordering')) {
-        d.to = to
-        move(d)
-      }
-    }
-    const nativeDrop = (event: DragEvent) => {
-      const d = nativeDrag
-      if (!d?.started || !(event.target as Element).closest('.folder-documents')?.isSameNode(d.row.parentElement)) return
-      event.preventDefault()
-      event.stopPropagation()
-      const to = d.to
-      const list = d.row.parentElement
-      if (list) list.dataset.reorderInstant = ''
-      clearNativePreview(d)
-      nativeDrag = null
-      if (to !== d.from) flushSync(() => callback.current(d.row.dataset.reorderId!, d.rows[to].dataset.reorderId!))
-      if (list) {
-        void list.offsetWidth
-        delete list.dataset.reorderInstant
-      }
-      announce(`Dropped ${label(d.row)} at position ${to + 1} of ${d.rows.length}.`)
-    }
-    const nativeEnd = () => {
-      if (nativeDrag?.started) clearNativePreview(nativeDrag)
-      nativeDrag = null
     }
     const down = (e: PointerEvent) => {
       const target = e.target as Element
@@ -290,11 +225,7 @@ export function useFileReorder(
       event.preventDefault()
       event.stopPropagation()
     }, { signal, capture: true })
-    document.addEventListener('dragstart', nativeStart, { signal })
-    document.addEventListener('dragover', nativeOver, { signal, capture: true })
-    document.addEventListener('drop', nativeDrop, { signal, capture: true })
-    document.addEventListener('dragend', nativeEnd, { signal })
-    return () => { controller.abort(); clearTimeout(timer); if (drag) { drag.folderTarget?.removeAttribute('data-pointer-drop'); reset(drag.rows) }; if (keyboard) reset(keyboard.rows); if (nativeDrag) clearNativePreview(nativeDrag) }
+    return () => { controller.abort(); clearTimeout(timer); if (drag) { drag.folderTarget?.removeAttribute('data-pointer-drop'); reset(drag.rows) }; if (keyboard) reset(keyboard.rows) }
   }, [])
   return status
 }
