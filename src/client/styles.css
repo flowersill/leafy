@@ -1644,3 +1644,73 @@ html[data-lowercase-menus] .comment-form-actions button { text-transform: lowerc
 html[data-lowercase-menus] .rte-link-editor-save { text-transform: lowercase; }
 html[data-mono-menus] :is(.command-menu, .selection-bubble, .settings, [data-slot='popover-content']:has(.rte-link-editor)) { font-family: var(--font-mono); }
 html[data-mono-text] :is(.editor-host .ProseMirror, .filename-row, .comments-rail) { font-family: var(--font-mono); }
+
+/* Reading/editing and interface text use separate, predictable scales. */
+:root {
+  --ui-text-size: calc(var(--size-md) * 0.75);
+  --editing-text-size: var(--size-lg);
+}
+html[data-small-font] {
+  --ui-text-size: 9px;
+  --editing-text-size: 12px;
+}
+body,
+.landing,
+.comments-rail,
+.manage-folders,
+.settings,
+.confirm-action,
+.command-menu,
+.command-menu button,
+.command-menu-label,
+.comment-bubble,
+.file-nav,
+.tag-filters,
+.document-tags,
+.doc-block summary,
+.doc-column .outline button,
+.doc-block .rail-empty,
+.doc-block .history-body li button,
+.doc-block .snap-source,
+.doc-block .history-body .row-action-text,
+.command-menu-prompt .document-name,
+button.document-name-ext,
+.command-menu button.document-name-ext {
+  font-size: var(--ui-text-size);
+}
+.editor-host .ProseMirror,
+.filename-row,
+.doc-block textarea,
+.comments-rail textarea,
+.comment-actions input {
+  font-size: var(--editing-text-size);
+}
+#root input,
+#root textarea,
+#root select,
+[data-slot='popover-content'] input,
+[data-slot='popover-content'] textarea {
+  font-size: var(--ui-text-size);
+}
+#root .filename-input,
+#root .doc-block textarea,
+#root .comments-rail textarea,
+#root .comment-actions input {
+  font-size: var(--editing-text-size);
+}
+.new-document .document-name-ext,
+.new-document .document-name input,
+.command-menu-prompt .document-name input,
+.command-menu-prompt button.document-name-ext {
+  font-size: var(--ui-text-size);
+}
+html[data-small-font] .landing,
+html[data-small-font] .command-menu button,
+html[data-small-font] .command-menu-label {
+  font-size: var(--ui-text-size);
+}
+html[data-mono-menus] :is(.manage-folders, .confirm-action, .doc-block summary, .history-body,
+  .ext-dropdown-content, .ext-popover-content, .comments-rail h3, .rail-toggle, .comment-form-actions) {
+  font-family: var(--font-mono);
+}
+html[data-mono-text] .document-title { font-family: var(--font-mono); }

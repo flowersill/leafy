@@ -28,7 +28,11 @@ The editor watches `theme.json` in the Markdown library and applies changes live
 | `block` | block gap, em | 0.75 |
 | `width` | editor column, rem | 46 |
 
-Missing `lh`, `block`, and `width` default. `md` and `lg` must be present. The writing surface and text fields use a 16px minimum.
+Missing `lh`, `block`, and `width` default. `md` and `lg` must be present.
+With the default sizes, Leafy's interface uses 12px text and its writing
+surface uses 16px; the Small font setting changes these to 9px and 12px
+respectively. On iOS, focusing an
+input smaller than 16px can cause the browser to zoom in.
 
 ## Fonts and colors
 
