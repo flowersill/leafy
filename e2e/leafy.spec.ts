@@ -437,6 +437,24 @@ test('small font and monospace settings apply consistently and persist', async (
   await expect(page.locator('.comments-rail textarea')).toHaveCSS('font-size', '12px')
 })
 
+test('settings dialog traps keyboard focus and returns it to the menu', async ({ page }) => {
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Menu', exact: true })
+  await menu.click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  const close = dialog.getByRole('button', { name: 'Close' })
+  const last = dialog.getByRole('switch', { name: 'Monospace text' })
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(last).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(menu).toBeFocused()
+})
+
 test('appearance dark sets data-theme', async ({ page, request }) => {
   await request.post('/api/documents', { data: { name: 'themed' } })
   const listed = await (await request.get('/api/documents')).json()

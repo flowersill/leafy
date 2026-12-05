@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconClose, IconFolder, IconPlus, IconRename, IconTrash } from './icons'
+import { Modal } from './Modal'
 
 type Folder = { name: string; count: number }
 type Action = { type: 'rename' | 'delete'; folder: Folder }
@@ -20,7 +21,6 @@ async function loadFolders(): Promise<Folder[]> {
 }
 
 export function ManageFolders({ onClose, onChange }: { onClose: () => void; onChange?: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const addInput = useRef<HTMLInputElement>(null)
   const actionInput = useRef<HTMLInputElement>(null)
   const confirmButton = useRef<HTMLButtonElement>(null)
@@ -32,8 +32,6 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
   const [error, setError] = useState('')
 
   useEffect(() => {
-    dialog.current?.showModal()
-    addInput.current?.focus()
     loadFolders().then(setFolders).catch(error => setError(error.message))
   }, [])
 
@@ -86,32 +84,14 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
   }
 
   return (
-    <dialog
-      ref={dialog}
+    <Modal
       className="manage-folders"
-      role="dialog"
-      aria-labelledby="manage-folders-heading"
-      aria-modal="true"
-      onCancel={event => {
-        event.preventDefault()
+      labelledBy="manage-folders-heading"
+      initialFocus={addInput}
+      onClose={onClose}
+      onEscape={() => {
         if (action?.type === 'delete') cancelAction()
         else onClose()
-      }}
-      onClick={event => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-      onKeyDown={event => {
-        if (event.key !== 'Tab') return
-        const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')
-        const first = controls[0]
-        const last = controls[controls.length - 1]
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault()
-          last?.focus()
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault()
-          first?.focus()
-        }
       }}
     >
       <div className="manage-folders-body">
@@ -173,6 +153,6 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
           <button disabled={busy || !newName.trim()}><IconPlus /> Add</button>
         </form>
       </div>
-    </dialog>
+    </Modal>
   )
 }
