@@ -10,6 +10,8 @@ const ROWS = [
   ['monoText', 'Monospace text'],
   ['hideSyncedStatus', 'Hide synced status'],
   ['hideThemeToggle', 'Hide theme toggle'],
+  ['hideCreateOnHome', 'Hide create new on home'],
+  ['hideIcons', 'Hide icons'],
   ['startEditorToolsCollapsed', 'Start editor tools collapsed'],
 ] as const
 

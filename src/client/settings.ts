@@ -5,6 +5,8 @@ export type Settings = {
   monoText: boolean
   hideSyncedStatus: boolean
   hideThemeToggle: boolean
+  hideCreateOnHome: boolean
+  hideIcons: boolean
   startEditorToolsCollapsed: boolean
 }
 
@@ -15,6 +17,8 @@ const DEFAULT_SETTINGS: Settings = {
   monoText: false,
   hideSyncedStatus: false,
   hideThemeToggle: false,
+  hideCreateOnHome: false,
+  hideIcons: false,
   startEditorToolsCollapsed: false,
 }
 
@@ -32,6 +36,8 @@ export function loadSettings(): Settings {
       monoText: boolean(raw.monoText),
       hideSyncedStatus: boolean(raw.hideSyncedStatus),
       hideThemeToggle: boolean(raw.hideThemeToggle),
+      hideCreateOnHome: boolean(raw.hideCreateOnHome),
+      hideIcons: boolean(raw.hideIcons),
       startEditorToolsCollapsed: boolean(raw.startEditorToolsCollapsed),
     }
   } catch {
@@ -47,6 +53,8 @@ export function applySettings(settings: Settings) {
   el.toggleAttribute('data-mono-text', settings.monoText)
   el.toggleAttribute('data-hide-synced-status', settings.hideSyncedStatus)
   el.toggleAttribute('data-hide-theme-toggle', settings.hideThemeToggle)
+  el.toggleAttribute('data-hide-create-on-home', settings.hideCreateOnHome)
+  el.toggleAttribute('data-hide-icons', settings.hideIcons)
 }
 
 export function saveSettings(settings: Settings) {
