@@ -36,7 +36,7 @@ export function App({ docId }: { docId: string }) {
   const [confirmOp, setConfirmOp] = useState<'archive' | 'delete' | null>(null)
   const [showOutline, setShowOutline] = useState(() => localStorage.getItem(OUTLINE_KEY) === 'on')
   const [showComments, setShowComments] = useState(() => localStorage.getItem(COMMENTS_KEY) !== 'off')
-  const [editable, setEditable] = useState(() => localStorage.getItem(EDIT_KEY) !== 'off')
+  const [editable, setEditable] = useState(() => localStorage.getItem(`${EDIT_KEY}.${docId}`) !== 'off')
   const { apply, putScheme } = useTheme()
 
   const onFrontmatter = useCallback((fm: string | null) => setFrontmatter(fm), [])
@@ -86,7 +86,7 @@ export function App({ docId }: { docId: string }) {
   const toggleEdit = () => {
     const next = !editable
     setEditable(next)
-    localStorage.setItem(EDIT_KEY, next ? 'on' : 'off')
+    localStorage.setItem(`${EDIT_KEY}.${docId}`, next ? 'on' : 'off')
   }
 
   useEffect(() => {

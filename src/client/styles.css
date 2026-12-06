@@ -592,6 +592,18 @@ body {
 .landing-trash .row-action-text:hover,
 .landing-trash .empty-trash:hover { color: var(--fg); }
 .recent-list, .archive-list, .trash-list { list-style: none; padding: 0; margin: 0; }
+html[data-hide-create-on-home] .new-document { display: none; }
+html[data-hide-icons] .recent-list :is(.tag-add, .row-action) { display: none; }
+.document-context-positioner { z-index: 100; }
+.document-context-menu {
+  min-width: 150px; padding: 5px; background: var(--surface); color: var(--fg);
+  border: 1px solid var(--border); box-shadow: 0 8px 24px #0003;
+}
+.document-context-menu [role="menuitem"] {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+  cursor: pointer; outline: none;
+}
+.document-context-menu [role="menuitem"][data-highlighted] { background: var(--border); }
 .recent-list li, .archive-list li, .trash-list li {
   display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
 }

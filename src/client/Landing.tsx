@@ -13,6 +13,7 @@ import { ConfirmAction } from './ConfirmAction'
 import { createDocumentByName, openAndGo, postDocumentOp } from './documentActions'
 import { postJson } from './api'
 import { createDocumentCommand } from './createDocumentCommand'
+import { DocumentContextMenu } from './DocumentContextMenu'
 
 const ONBOARD_KEY = 'leafy.onboarding'
 
@@ -210,8 +211,8 @@ export function Landing() {
     (error === 'already exists' && stem && !rootHasStem && !addingDocumentIn ? '' : error)
   const documentItem = (s: DocumentInfo) => {
     return (
+      <DocumentContextMenu key={s.path} onArchive={() => setConfirmOp({ document: s, op: 'archive' })} onDelete={() => setConfirmOp({ document: s, op: 'delete' })}>
       <li
-        key={s.path}
         data-reorder-id={s.path}
         data-reorder-label={s.title}
         data-reorder-folder={s.folder || ''}
@@ -283,6 +284,7 @@ export function Landing() {
           <span className="visually-hidden">Delete</span>
         </button>
       </li>
+      </DocumentContextMenu>
     )
   }
   return (
