@@ -41,6 +41,7 @@ import {
 } from './documentFiles'
 import { normalizeDocumentName } from './documentPath'
 import { loadOrder, saveOrder } from './documentOrderStore'
+import { orderedFolders, saveFolderOrder, updateFolderOrder } from './folderOrderStore'
 import { currentName, loadIdentities, saveIdentity, type IdentityType } from './identities'
 
 export async function buildServer() {
@@ -171,7 +172,18 @@ export async function buildServer() {
     return listDocuments(documentDir(), isActive)
   })
 
-  fastify.get('/api/folders', async () => listFolders())
+  fastify.get('/api/folders', async () => orderedFolders())
+
+  fastify.put<{ Body: { names?: string[] } }>('/api/folders/order', async (req, reply) => inLibraryOrder(async () => {
+    const names = req.body?.names
+    if (!Array.isArray(names) || names.some(name => typeof name !== 'string') || new Set(names).size !== names.length)
+      return reply.code(400).send({ error: 'unique folder names required' })
+    const folders = new Set(await listFolders())
+    if (names.length !== folders.size || names.some(name => !folders.has(name)))
+      return reply.code(409).send({ error: 'The folder list changed. Try reordering again.' })
+    await saveFolderOrder(names)
+    return { names }
+  }))
 
   fastify.post<{ Body: { name?: string } }>('/api/folders', async (req, reply) => {
     try {
@@ -189,6 +201,7 @@ export async function buildServer() {
       const to = normalizeFolderName(req.body?.name ?? '')
       const root = documentDir()
       await changeFolderPaths(join(root, from), join(root, to), () => renameFolder(from, to, root))
+      await updateFolderOrder(from, to)
     }),
   )
 
@@ -201,6 +214,7 @@ export async function buildServer() {
       }
       const root = documentDir()
       await changeFolderPaths(join(root, name), root, () => deleteFolder(name, count, root))
+      await updateFolderOrder(name)
     }),
   )
 

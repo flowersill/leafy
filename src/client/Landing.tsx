@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CommandItem } from './CommandMenu'
 import { Chrome } from './Chrome'
-import { useFileReorder } from './useFileReorder'
+import { useLibraryReorder } from './useLibraryReorder'
 import { useTheme } from './useTheme'
 import { MorphIcon } from 'morphicons/react'
 import { IconArchive, IconTrash, chevronRight, chevronDown } from './icons'
@@ -11,11 +11,26 @@ import { countTags } from '../shared/tags'
 import { DocumentNameField, documentFileName } from './DocumentNameField'
 import { ConfirmAction } from './ConfirmAction'
 import { createDocumentByName, openAndGo, postDocumentOp } from './documentActions'
-import { postJson } from './api'
+import { postJson, requestJson } from './api'
 import { createDocumentCommand } from './createDocumentCommand'
 import { DocumentContextMenu } from './DocumentContextMenu'
 
 const ONBOARD_KEY = 'leafy.onboarding'
+
+function moveItem<T>(items: T[], from: number, to: number) {
+  const next = [...items]
+  const [moved] = next.splice(from, 1)
+  next.splice(to, 0, moved)
+  return next
+}
+
+function ReorderHandle({ label }: { label: string }) {
+  return (
+    <button type="button" className="reorder-handle" draggable={false} aria-label={`Reorder ${label}`} aria-describedby="reorder-help" aria-pressed="false">
+      <svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.25" /><circle cx="7.5" cy="3" r="1.25" /><circle cx="2.5" cy="8" r="1.25" /><circle cx="7.5" cy="8" r="1.25" /><circle cx="2.5" cy="13" r="1.25" /><circle cx="7.5" cy="13" r="1.25" /></svg>
+    </button>
+  )
+}
 
 export function Landing() {
   const [documents, setDocuments] = useState<DocumentInfo[] | null>(null)
@@ -41,20 +56,30 @@ export function Landing() {
   const [confirmOp, setConfirmOp] = useState<{ document: DocumentInfo; op: 'archive' | 'delete' } | null>(null)
   const [formError, setFormError] = useState('')
   const { putScheme } = useTheme()
-  const reorderStatus = useFileReorder((fromPath, toPath) => {
+  const reorderStatus = useLibraryReorder((kind, fromId, toId) => {
     if (!documents) return
-    const from = documents.findIndex(document => document.path === fromPath)
-    const to = documents.findIndex(document => document.path === toPath)
+    const ids = kind === 'folders' ? folders : documents.map(document => document.path)
+    const from = ids.indexOf(fromId)
+    const to = ids.indexOf(toId)
     if (from < 0 || to < 0 || from === to) return
-    const next = [...documents]
-    const [moved] = next.splice(from, 1)
-    next.splice(to, 0, moved)
-    setDocuments(next)
-    fetch('/api/documents/order', {
+    let names: string[]
+    if (kind === 'folders') {
+      names = moveItem(folders, from, to)
+      setFolders(names)
+    } else {
+      const next = moveItem(documents, from, to)
+      setDocuments(next)
+      names = next.map(document => document.name)
+    }
+    setError('')
+    requestJson(`/api/${kind}/order`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ names: next.map(document => document.name) }),
-    }).then(response => { if (!response.ok) void reload() }).catch(() => reload())
+      body: JSON.stringify({ names }),
+    }).catch(error => {
+      setError(error.message)
+      void reload()
+    })
   }, (path, folder) => {
     const document = documents?.find(item => item.path === path)
     if (!document || (document.folder || '') === folder) return
@@ -218,9 +243,7 @@ export function Landing() {
         data-reorder-folder={s.folder || ''}
         draggable={false}
       >
-        <button type="button" className="reorder-handle" draggable={false} aria-label={`Reorder ${s.title}`} aria-describedby="reorder-help" aria-pressed="false">
-          <svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.25" /><circle cx="7.5" cy="3" r="1.25" /><circle cx="2.5" cy="8" r="1.25" /><circle cx="7.5" cy="8" r="1.25" /><circle cx="2.5" cy="13" r="1.25" /><circle cx="7.5" cy="13" r="1.25" /></svg>
-        </button>
+        <ReorderHandle label={s.title} />
         <div className="document-body">
           <button type="button" className="document-title" onClick={e => openAndGo(s.path, e.ctrlKey || e.metaKey)}>
             {s.title}
@@ -306,7 +329,7 @@ export function Landing() {
         }}
       />}
       <div className="landing">
-        <span id="reorder-help" className="visually-hidden">Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel. Drag the file row to move it between folders.</span>
+        <span id="reorder-help" className="visually-hidden">Press Space to pick up, arrow keys to move, Space to drop, or Escape to cancel. Files can also be dragged between folders.</span>
         <div ref={reorderStatus} className="visually-hidden" aria-live="polite" />
         {showOnboarding && (
           <p className="onboarding">
@@ -353,13 +376,13 @@ export function Landing() {
             ))}
           </div>
         )}
-        <div className="folder-list">
+        <div className="folder-list reorder-list">
           <div
             className="root-drop"
             data-folder-drop=""
           >
             {visible.some(s => !s.folder) && (
-              <ul className="recent-list folder-documents">
+              <ul className="recent-list folder-documents reorder-list">
                 {visible.filter(s => !s.folder).map(documentItem)}
               </ul>
             )}
@@ -368,10 +391,15 @@ export function Landing() {
           {folders.map(folder => {
             const rows = visible.filter(s => s.folder === folder)
             return (
-              <div key={folder} className="folder-block" data-folder-drop={folder}>
-                <div
-                  className="dir-row dir-folder"
-                >
+              <div
+                key={folder}
+                className="folder-block"
+                data-folder-drop={folder}
+                data-reorder-id={folders.length > 1 ? folder : undefined}
+                data-reorder-label={`folder ${folder}`}
+              >
+                <div className="dir-row dir-folder">
+                  {folders.length > 1 && <ReorderHandle label={`folder ${folder}`} />}
                   <button
                     type="button"
                     className="folder-toggle"
@@ -425,7 +453,7 @@ export function Landing() {
                   )}
                   <span className="dir-rule" aria-hidden="true">{'- - - - '.repeat(24).trimEnd()}</span>
                 </div>
-                {!closedFolders.includes(folder) && rows.length > 0 && <ul className="recent-list folder-documents">{rows.map(documentItem)}</ul>}
+                {!closedFolders.includes(folder) && rows.length > 0 && <ul className="recent-list folder-documents reorder-list">{rows.map(documentItem)}</ul>}
               </div>
             )
           })}

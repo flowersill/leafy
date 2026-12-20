@@ -308,6 +308,35 @@ const foldersApi = (method: 'POST' | 'PATCH' | 'DELETE', name?: string, next?: s
     ...(next === undefined ? {} : { payload: { name: next } }),
   })
 
+it('keeps a custom folder order across renames and removals, with new folders at the end', async () => {
+  const root = process.env.LEAFY_FILES_DIR!
+  const list = async () => (await srv.fastify.inject('/api/folders')).json()
+  for (const name of ['notes.md', 'drafts', 'ideas', 'archive', 'trash']) mkdirSync(join(root, name))
+  expect(await list()).toEqual(['drafts', 'ideas', 'notes.md'])
+  const names = ['notes.md', 'ideas', 'drafts']
+  const result = await srv.fastify.inject({ method: 'PUT', url: '/api/folders/order', payload: { names } })
+  expect(result.statusCode).toBe(200)
+  expect(await list()).toEqual(names)
+
+  expect((await foldersApi('PATCH', 'notes.md', 'writing')).statusCode).toBe(200)
+  expect((await foldersApi('DELETE', 'ideas')).statusCode).toBe(200)
+  mkdirSync(join(root, 'ideas'))
+  mkdirSync(join(root, 'books'))
+  expect(await list()).toEqual(['writing', 'drafts', 'books', 'ideas'])
+})
+
+it('rejects duplicate or stale folder lists without overwriting the saved order', async () => {
+  const save = (names: string[]) => srv.fastify.inject({ method: 'PUT', url: '/api/folders/order', payload: { names } })
+  await foldersApi('POST', undefined, 'a')
+  await foldersApi('POST', undefined, 'b')
+  expect((await save(['b', 'a'])).statusCode).toBe(200)
+  expect((await save(['a', 'a'])).statusCode).toBe(400)
+  expect((await save(['a', 'missing'])).statusCode).toBe(409)
+  await foldersApi('POST', undefined, 'c')
+  expect((await save(['a', 'b'])).statusCode).toBe(409)
+  expect((await srv.fastify.inject('/api/folders')).json()).toEqual(['b', 'a', 'c'])
+})
+
 it('creates and renames a folder with its documents, rejecting an existing destination', async () => {
   const root = process.env.LEAFY_FILES_DIR!
   expect((await foldersApi('POST', undefined, 'drafts')).statusCode).toBe(200)
