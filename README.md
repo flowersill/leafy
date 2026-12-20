@@ -32,8 +32,11 @@ The CLI starts the local server if needed and opens the page in your browser.
   from an external editor or agent appear in the document.
 - Select text to add a comment; replies and resolution let you discuss a
   specific passage with an agent.
-- Organize documents in folders, reorder them, add tags, and move them to Archive
-  or Trash. Trash can be restored or emptied.
+- Drag the six-dot handles to reorder folders and documents in the library.
+  With a handle focused, press **Space** to pick up, **↑** or **↓** to move,
+  then **Space** to drop or **Esc** to cancel. Leafy saves your order.
+- Drag documents between folders, add tags, and move documents to Archive or
+  Trash. Trash can be restored or emptied.
 - Use the menu's **Settings** to choose a small font, lowercase menus,
   monospace menus, or monospace text; hide the synced status or appearance
   button; or start with editor tools collapsed. These preferences are saved

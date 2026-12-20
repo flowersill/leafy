@@ -249,7 +249,7 @@ body {
 }
 .dir-row > .tag-add { color: inherit; }
 .dir-row > .tag-add:hover { color: var(--fg); }
-.folder-block { padding-top: 8px; }
+.folder-block { display: flow-root; padding-top: 8px; }
 .dir-row.dir-folder {
   margin-top: 0;
   padding-top: 0;
@@ -282,6 +282,8 @@ body {
 }
 .folder-toggle .icon { width: 1em; height: 1em; }
 .folder-toggle .folder-toggle-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+.reorder-handle + .folder-toggle { gap: 0.4em; }
+.reorder-handle + .folder-toggle .folder-toggle-icon { width: 1em; }
 .folder-toggle span { min-width: 0; text-align: left; overflow-wrap: anywhere; }
 .dir-rule {
   flex: 1 1 0;
@@ -608,37 +610,43 @@ html[data-hide-icons] .recent-list :is(.tag-add, .row-action) { display: none; }
   display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
 }
 .recent-list li { align-items: center; margin-bottom: 1.25em; }
-.recent-list .document-title { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.folder-documents { position: relative; isolation: isolate; }
-.folder-documents::before {
+.recent-list .document-title, .dir-folder { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.reorder-list { position: relative; isolation: isolate; --reorder-line: 0px; }
+.reorder-list::before {
   content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
   background: var(--fg); opacity: 0; pointer-events: none; z-index: 1;
-  transform: translateY(var(--reorder-line, 0px));
+  transform: translateY(var(--reorder-line));
   transition: transform 150ms ease-out, opacity 150ms ease-out;
 }
-.folder-documents[data-reordering]::before { opacity: 1; }
-.folder-documents[data-reorder-positioning]::before { transition: none; }
-.folder-documents > li {
+.reorder-list[data-reordering]::before { opacity: 1; }
+.reorder-list[data-reorder-positioning]::before { transition: none; }
+.reorder-list > [data-reorder-id], .folder-block[data-settling] > .dir-row {
   position: relative;
   transition: transform 250ms cubic-bezier(.23, 1, .32, 1);
 }
-.folder-documents[data-reorder-instant] > li { transition: none; }
-.folder-documents > li[data-reordering], .folder-documents > li[data-settling] { z-index: 2; background: var(--surface); }
-.folder-documents > li[data-reordering] { transition: none; box-shadow: 0 10px 24px #0003; }
-.folder-documents > li[data-grabbed] { outline: 1px solid var(--border); }
+.reorder-list[data-reorder-instant] > [data-reorder-id] { transition: none; }
+[data-reorder-id][data-settling] { z-index: 2; background: var(--surface); }
+/* Lift just the header so an expanded folder never covers the drop targets. */
+.folder-block[data-reordering] > .folder-documents { opacity: 0.35; }
+.folder-block[data-reordering] > .dir-row, .folder-documents > li[data-reordering] {
+  position: relative; z-index: 2; background: var(--surface); box-shadow: 0 10px 24px #0003;
+  transition: none; transform: var(--reorder-drag);
+}
+[data-reorder-id][data-grabbed] { outline: 1px solid var(--border); }
 [data-folder-drop][data-pointer-drop] { outline: 2px solid var(--ring); outline-offset: 3px; }
 .reorder-handle {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px;
   padding: 0; border: 0; background: transparent; color: var(--muted);
   cursor: grab; touch-action: none; user-select: none;
+  scroll-margin-block: 4rem;
 }
 .reorder-handle:active { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) {
-  .folder-documents > li { transition: none; }
-  .folder-documents::before { transition: opacity 150ms ease-out; }
+  .reorder-list > [data-reorder-id], .folder-block[data-settling] > .dir-row { transition: none; }
+  .reorder-list::before { transition: opacity 150ms ease-out; }
 }
 @media (forced-colors: active) {
-  .folder-documents > li[data-reordering], .folder-documents > li[data-grabbed] { outline: 2px solid Highlight; }
+  [data-reorder-id]:is([data-reordering], [data-grabbed]) { outline: 2px solid Highlight; }
 }
 .recent-list .document-body,
 .archive-list li > span,

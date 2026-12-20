@@ -810,6 +810,46 @@ test.describe('mobile folder management', () => {
   })
 })
 
+test('reorders expanded, collapsed and empty folders by drag and keyboard', async ({ page, request }) => {
+  const prefix = `sort-${Date.now()}`
+  const [a, b, c] = ['a', 'b', 'c'].map(suffix => `${prefix}-${suffix}`)
+  for (const name of [a, b, c]) {
+    expect((await request.post('/api/folders', { data: { name } })).ok()).toBe(true)
+  }
+  for (const name of [`${a}/first`, `${a}/second`, `${b}/hidden`]) {
+    expect((await request.post('/api/documents', { data: { name } })).ok()).toBe(true)
+  }
+  await page.goto('/')
+  const headers = page.locator('.folder-toggle').filter({ hasText: prefix })
+  const handle = (name: string) => page.getByRole('button', { name: `Reorder folder ${name}`, exact: true })
+  const saved = () => page.waitForResponse(response => response.url().endsWith('/api/folders/order'))
+  await expect(headers).toHaveText([`/${a}/`, `/${b}/`, `/${c}/`])
+  await page.getByRole('button', { name: `Collapse ${b}` }).click()
+  const dragged = saved()
+  await handle(a).dragTo(handle(c))
+  expect((await dragged).ok()).toBe(true)
+  await expect(headers).toHaveText([`/${b}/`, `/${c}/`, `/${a}/`])
+  await expect(page.locator(`[data-folder-drop="${a}"] .document-title`)).toHaveCount(2)
+  await expect(page.getByRole('button', { name: `Expand ${b}` })).toBeVisible()
+
+  await handle(a).press('Space')
+  await expect(handle(a)).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Escape')
+  await expect(handle(a)).toHaveAttribute('aria-pressed', 'false')
+  await expect(headers).toHaveText([`/${b}/`, `/${c}/`, `/${a}/`])
+
+  await handle(a).press('Space')
+  await page.keyboard.press('ArrowUp')
+  const dropped = saved()
+  await page.keyboard.press('Space')
+  expect((await dropped).ok()).toBe(true)
+  await expect(page.locator('[aria-live="polite"]')).toContainText(`Dropped folder ${a}`)
+  await page.reload()
+  await expect(headers).toHaveText([`/${b}/`, `/${a}/`, `/${c}/`])
+  await expect(page.locator(`[data-folder-drop="${a}"] .document-title`)).toHaveCount(2)
+})
+
 test('dragging a filed document onto an unfiled row moves it to the root', async ({ page, request }) => {
   const folder = `drop-folder-${Date.now()}`
   const filed = `${folder}-doc`
