@@ -810,6 +810,36 @@ test.describe('mobile folder management', () => {
   })
 })
 
+test('remembers a collapsed folder through an editor rename and saves reopening it', async ({ page, request }) => {
+  const folder = `collapsed-${Date.now()}`
+  const renamed = `${folder} renamed`
+  const doc = `${folder}-doc`
+  const result = await request.post('/api/documents', { data: { name: `${folder}/${doc}` } })
+  expect(result.ok()).toBe(true)
+  const { id } = await result.json()
+  await page.goto('/')
+  await page.getByRole('button', { name: `Collapse ${folder}`, exact: true }).click()
+
+  await page.goto(`/doc/${id}`)
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('button', { name: 'Manage folders', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Manage folders' })
+  await dialog.getByRole('button', { name: `Rename ${folder}`, exact: true }).click()
+  await dialog.getByLabel('Folder name', { exact: true }).fill(renamed)
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: `Delete ${renamed}`, exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('link', { name: 'Home' }).click()
+
+  const expand = page.getByRole('button', { name: `Expand ${renamed}`, exact: true })
+  const document = page.getByRole('button', { name: doc, exact: true })
+  await expect(expand).toHaveAttribute('aria-expanded', 'false')
+  await expect(document).toHaveCount(0)
+  await expand.click()
+  await page.reload()
+  await expect(document).toBeVisible()
+})
+
 test('reorders expanded, collapsed and empty folders by drag and keyboard', async ({ page, request }) => {
   const prefix = `sort-${Date.now()}`
   const [a, b, c] = ['a', 'b', 'c'].map(suffix => `${prefix}-${suffix}`)
@@ -847,6 +877,8 @@ test('reorders expanded, collapsed and empty folders by drag and keyboard', asyn
   await expect(page.locator('[aria-live="polite"]')).toContainText(`Dropped folder ${a}`)
   await page.reload()
   await expect(headers).toHaveText([`/${b}/`, `/${a}/`, `/${c}/`])
+  await expect(page.getByRole('button', { name: `Expand ${b}` })).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator(`[data-folder-drop="${b}"] .document-title`)).toHaveCount(0)
   await expect(page.locator(`[data-folder-drop="${a}"] .document-title`)).toHaveCount(2)
 })
 

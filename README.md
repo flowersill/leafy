@@ -34,7 +34,8 @@ The CLI starts the local server if needed and opens the page in your browser.
   specific passage with an agent.
 - Drag the six-dot handles to reorder folders and documents in the library.
   With a handle focused, press **Space** to pick up, **↑** or **↓** to move,
-  then **Space** to drop or **Esc** to cancel. Leafy saves your order.
+  then **Space** to drop or **Esc** to cancel. Leafy saves your order, and
+  your browser remembers which folders you collapsed.
 - Drag documents between folders, add tags, and move documents to Archive or
   Trash. Trash can be restored or emptied.
 - Use the menu's **Settings** to choose a small font, lowercase menus,
