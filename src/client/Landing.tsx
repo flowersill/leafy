@@ -14,6 +14,7 @@ import { createDocumentByName, openAndGo, postDocumentOp } from './documentActio
 import { postJson, requestJson } from './api'
 import { createDocumentCommand } from './createDocumentCommand'
 import { DocumentContextMenu } from './DocumentContextMenu'
+import { isFolderCollapsed, saveFolderCollapsed } from './folderCollapse'
 
 const ONBOARD_KEY = 'leafy.onboarding'
 
@@ -56,6 +57,10 @@ export function Landing() {
   const [confirmOp, setConfirmOp] = useState<{ document: DocumentInfo; op: 'archive' | 'delete' } | null>(null)
   const [formError, setFormError] = useState('')
   const { putScheme } = useTheme()
+  const setFolderCollapsed = (folder: string, collapsed: boolean) => {
+    saveFolderCollapsed(folder, collapsed)
+    setClosedFolders(current => collapsed ? [...current, folder] : current.filter(name => name !== folder))
+  }
   const reorderStatus = useLibraryReorder((kind, fromId, toId) => {
     if (!documents) return
     const ids = kind === 'folders' ? folders : documents.map(document => document.path)
@@ -83,7 +88,7 @@ export function Landing() {
   }, (path, folder) => {
     const document = documents?.find(item => item.path === path)
     if (!document || (document.folder || '') === folder) return
-    if (folder) setClosedFolders(current => current.filter(item => item !== folder))
+    if (folder) setFolderCollapsed(folder, false)
     void moveTo(document.name, folder, document.folder || '')
   }, setDraggingFromFolder)
 
@@ -109,7 +114,9 @@ export function Landing() {
       setTrashed([])
     }
     try {
-      setFolders(await json('/api/folders'))
+      const names: string[] = await json('/api/folders')
+      setFolders(names)
+      setClosedFolders(names.filter(isFolderCollapsed))
     } catch {
       setFolders([])
     }
@@ -390,6 +397,7 @@ export function Landing() {
           </div>
           {folders.map(folder => {
             const rows = visible.filter(s => s.folder === folder)
+            const collapsed = closedFolders.includes(folder)
             return (
               <div
                 key={folder}
@@ -403,13 +411,13 @@ export function Landing() {
                   <button
                     type="button"
                     className="folder-toggle"
-                    aria-expanded={!closedFolders.includes(folder)}
-                    aria-label={closedFolders.includes(folder) ? `Expand ${folder}` : `Collapse ${folder}`}
-                    onClick={() => setClosedFolders(v => v.includes(folder) ? v.filter(f => f !== folder) : [...v, folder])}
+                    aria-expanded={!collapsed}
+                    aria-label={collapsed ? `Expand ${folder}` : `Collapse ${folder}`}
+                    onClick={() => setFolderCollapsed(folder, !collapsed)}
                   >
                     <span className="folder-toggle-icon"><MorphIcon
                       className="icon"
-                      icon={closedFolders.includes(folder) ? chevronRight : chevronDown}
+                      icon={collapsed ? chevronRight : chevronDown}
                       color="currentColor"
                       strokeWidth={1.75}
                     /></span>
@@ -443,7 +451,7 @@ export function Landing() {
                       className="tag-add"
                       aria-label={`Add document to ${folder}`}
                       onClick={() => {
-                        setClosedFolders(v => v.filter(f => f !== folder))
+                        setFolderCollapsed(folder, false)
                         setAddingDocumentIn(folder)
                         setDocumentDraft('')
                       }}
@@ -453,7 +461,7 @@ export function Landing() {
                   )}
                   <span className="dir-rule" aria-hidden="true">{'- - - - '.repeat(24).trimEnd()}</span>
                 </div>
-                {!closedFolders.includes(folder) && rows.length > 0 && <ul className="recent-list folder-documents reorder-list">{rows.map(documentItem)}</ul>}
+                {!collapsed && rows.length > 0 && <ul className="recent-list folder-documents reorder-list">{rows.map(documentItem)}</ul>}
               </div>
             )
           })}

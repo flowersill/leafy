@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IconClose, IconFolder, IconRename, IconTrash } from './icons'
 import { Modal } from './Modal'
 import { requestJson } from './api'
+import { isFolderCollapsed, saveFolderCollapsed } from './folderCollapse'
 
 type Folder = { name: string; count: number }
 type Action = { type: 'rename' | 'delete'; folder: Folder }
@@ -48,13 +49,17 @@ export function ManageFolders({ onClose, onChange }: { onClose: () => void; onCh
     try {
       if (method === 'DELETE') {
         await requestJson(`${path}?count=${folder!.count}`, { method, cache: 'no-store' }, 'Folder request failed.')
+        saveFolderCollapsed(folder!.name, false)
       } else {
+        const name = (method === 'POST' ? newName : rename).trim().replace(/\/+$/, '')
         await requestJson(path, {
           method,
           cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: method === 'POST' ? newName : rename }),
+          body: JSON.stringify({ name }),
         }, 'Folder request failed.')
+        saveFolderCollapsed(name, folder ? isFolderCollapsed(folder.name) : false)
+        if (folder && folder.name !== name) saveFolderCollapsed(folder.name, false)
       }
       if (method === 'POST') setNewName('')
       setAction(null)
